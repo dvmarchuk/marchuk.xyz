@@ -3,677 +3,161 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Dennis Marchuk, software engineer. Five years of enterprise TypeScript and Scala, plus live products like Oakroom and weatherHouse and AI tools built with real businesses. Open to forward deployed and AI engineering roles, and contract work.">
+<meta name="description" content="Dennis Marchuk, AI security research. I find security bugs in AI agents and the open-source software they run on, and report them so they get fixed.">
 <link rel="canonical" href="https://marchuk.xyz/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Dennis Marchuk, Software Engineer">
-<meta property="og:description" content="Live products (Oakroom, weatherHouse), an AI lead responder, a direct-booking site with Stripe checkout, client sites, and five years of enterprise TypeScript and Scala. Open to FDE and AI engineering roles and contract work.">
+<meta property="og:title" content="Dennis Marchuk, AI security research">
+<meta property="og:description" content="Security bugs in AI coding agents and open-source software, a $1500 bounty, and research on how AI agents get tricked.">
 <meta property="og:url" content="https://marchuk.xyz/">
-<title>Dennis Marchuk, Software Engineer</title>
+<title>Dennis Marchuk. AI security research</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Newsreader:opsz,wght@6..72,300..600&display=swap">
 <style>
-  :root {
-    --bg: #F5F7F3;
-    --bg-2: #EBEFE7;
-    --ink: #161A17;
-    --ink-2: #4E564F;
-    --line: #CDD4CB;
-    --accent: #1F6B47;
-    --accent-ink: #FFFFFF;
-    --accent-soft: #DCEBE1;
-    --amber: #9A6400;
-    --amber-line: #C98A16;
-    --amber-soft: #F6E8C6;
-    --paper: #FFFFFF;
-    --shadow: 0 1px 2px rgba(22,26,23,.06), 0 12px 32px -16px rgba(22,26,23,.18);
-    --display: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
-    --body: "IBM Plex Sans", "Segoe UI", Roboto, system-ui, sans-serif;
-    --mono: "IBM Plex Mono", "SFMono-Regular", Menlo, Consolas, monospace;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      color-scheme: dark;
-      --bg: #121513; --bg-2: #1A1F1B; --ink: #EEF1EC; --ink-2: #A9B2A9; --line: #2C332D;
-      --accent: #5FBF8C; --accent-ink: #0F1A13; --accent-soft: #1B3326;
-      --amber: #E4B24A; --amber-line: #E4B24A; --amber-soft: #3A2E12; --paper: #181C19;
-      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 12px 32px -16px rgba(0,0,0,.6);
-    }
-  }
-  :root[data-theme="dark"] {
-    color-scheme: dark;
-    --bg: #121513; --bg-2: #1A1F1B; --ink: #EEF1EC; --ink-2: #A9B2A9; --line: #2C332D;
-    --accent: #5FBF8C; --accent-ink: #0F1A13; --accent-soft: #1B3326;
-    --amber: #E4B24A; --amber-line: #E4B24A; --amber-soft: #3A2E12; --paper: #181C19;
-    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 12px 32px -16px rgba(0,0,0,.6);
-  }
+  html { color-scheme: light; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body { margin: 0; }
+  a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1px; }
 
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; background: var(--bg); color: var(--ink);
-    font-family: var(--body); font-size: 17px; line-height: 1.55;
-    -webkit-font-smoothing: antialiased;
-  }
-  a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
-  a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
-    outline: 2px solid var(--amber-line); outline-offset: 3px;
-  }
-  h1, h2, h3 { font-family: var(--display); margin: 0; text-wrap: balance; line-height: 1.05; letter-spacing: -0.01em; }
-  h1 { font-size: clamp(2.3rem, 5.6vw, 4.2rem); font-weight: 800; }
-  h2 { font-size: clamp(1.7rem, 3.4vw, 2.5rem); font-weight: 700; }
-  h3 { font-size: 1.25rem; font-weight: 700; }
-  p { margin: 0; }
-  ul { margin: 0; }
-  .wrap { max-width: 1080px; margin: 0 auto; padding-inline: 20px; }
-  .eyebrow {
-    font-family: var(--mono); font-size: .78rem; letter-spacing: .08em; text-transform: uppercase;
-    color: var(--ink-2);
-  }
-  .measure { max-width: 62ch; color: var(--ink-2); }
-  section { padding-block: 72px; border-top: 1px solid var(--line); }
-  section:first-of-type { border-top: 0; }
-  .section-head { display: grid; gap: 12px; margin-bottom: 36px; }
+  /* title card */
+  .card { --ink: #111214; --ground: #F2F3F4; --muted: #4C5157; min-height: 100svh; display: flex; background: var(--ground); color: var(--ink); font-family: Newsreader, Georgia, "Times New Roman", serif; accent-color: var(--ink); }
+  .card ::selection { background: var(--ink); color: var(--ground); }
+  .card a:hover { color: var(--muted); }
+  .card :focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+  .card .inner { flex: 1; box-sizing: border-box; width: 100%; max-width: 1440px; margin: 0 auto; padding: clamp(24px, 3.4vw, 48px) clamp(20px, 5vw, 80px); display: flex; flex-direction: column; justify-content: space-between; gap: 40px; }
+  .card .row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; }
+  .card .row a { display: inline-flex; align-items: center; min-height: 44px; }
+  .card .top { gap: 0 40px; padding-bottom: 8px; border-bottom: 1px solid var(--ink); font-size: 18px; line-height: 1.4; }
+  .card h1 { margin: 0; display: flex; flex-direction: column; font-size: clamp(56px, 13vw, 196px); line-height: .9; font-weight: 300; letter-spacing: -0.045em; }
+  .card .bottom { align-items: center; gap: 14px 48px; padding-top: 12px; border-top: 1px solid var(--ink); font-size: 22px; line-height: 1.4; }
+  .card .bottom p { margin: 0; max-width: 46ch; text-wrap: balance; }
+  .card .row a.button { padding: 0 22px; border: 1px solid var(--ink); font-size: 18px; text-decoration: none; }
+  .card .row a.button:hover { background: var(--ink); color: var(--ground); }
+  .card .cue { display: flex; align-items: center; justify-content: center; gap: 1ch; min-height: 44px; margin-top: 4px; font-family: "IBM Plex Mono", Menlo, Consolas, monospace; font-size: 13px; letter-spacing: .04em; color: var(--muted); text-decoration: none; }
+  .card .cue:hover { color: var(--ink); }
 
-  /* nav */
-  .nav {
-    position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10;
-    background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px);
-    border-bottom: 1px solid var(--line);
-  }
-  .nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 12px; }
-  .brand { font-family: var(--display); font-weight: 800; font-size: 1.1rem; color: var(--ink); text-decoration: none; letter-spacing: -0.01em; }
-  .brand span { color: var(--accent); }
-  .nav ul { list-style: none; padding: 0; display: flex; gap: 22px; font-size: .95rem; }
-  .nav ul a { color: var(--ink-2); text-decoration: none; }
-  .nav ul a:hover { color: var(--ink); }
-  .nav .cta { display: inline-block; background: var(--accent); color: var(--accent-ink); padding: 9px 14px; border-radius: 6px; font-weight: 600; text-decoration: none; font-size: .95rem; white-space: nowrap; }
-  @media (max-width: 760px) { .nav ul { display: none; } }
+  /* log */
+  .log { --ink: #111111; --muted: #555555; background: #FFFFFF; color: var(--ink); font-family: "IBM Plex Mono", Menlo, Consolas, monospace; font-size: 17px; line-height: 1.65; accent-color: var(--ink); }
+  .log ::selection { background: var(--ink); color: #FFFFFF; }
+  .log a:hover { color: var(--muted); }
+  .log :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  .log .inner { box-sizing: border-box; max-width: 1440px; margin: 0 auto; padding: 72px clamp(20px, 5vw, 80px) 96px; display: flex; flex-direction: column; gap: 44px; }
+  .log .inner > * { max-width: 78ch; }
+  .log h2, .log h3 { margin: 0; font-size: inherit; line-height: inherit; font-weight: 600; }
+  .log p { margin: 0; }
+  .log header, .log section { display: flex; flex-direction: column; gap: 10px; }
+  .log header { gap: 4px; }
+  .log header p { font-weight: 600; }
+  .log header h2 { font-weight: 400; }
+  .log dl { margin: 0; padding: 20px 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); display: flex; flex-direction: column; gap: 6px; }
+  .log dl div { display: flex; flex-wrap: wrap; gap: 0 2ch; }
+  .log dt { flex: 0 0 10ch; color: var(--muted); }
+  .log dd { flex: 1 1 30ch; margin: 0; }
+  .log dl.wide { gap: 14px; }
+  .log .wide dt { flex-basis: 22ch; color: var(--ink); font-weight: 600; }
+  .log .note { color: var(--muted); }
+  .log .bar { display: inline-block; width: 9ch; height: .9em; background: var(--ink); vertical-align: -0.1em; }
+  .log .status { color: var(--muted); }
+  .log .end { padding-top: 20px; border-top: 1px solid var(--ink); color: var(--muted); }
 
-  /* hero */
-  .hero { display: grid; grid-template-columns: 1.15fr .85fr; gap: 48px; align-items: center; }
-  .hero-copy { display: grid; gap: 22px; }
-  .hero .lede { font-size: 1.18rem; color: var(--ink-2); max-width: 54ch; }
-  .hero .open { font-size: 1.05rem; color: var(--ink); max-width: 54ch; }
-  .hero .open b { font-weight: 600; }
-  .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-  .btn { display: inline-block; font-weight: 600; padding: 13px 20px; border-radius: 6px; text-decoration: none; border: 1px solid transparent; cursor: pointer; font-family: var(--body); font-size: 1rem; }
-  .btn-primary { background: var(--accent); color: var(--accent-ink); }
-  .btn-ghost { background: transparent; color: var(--ink); border-color: var(--line); }
-  .btn:hover { filter: brightness(1.06); }
-  .facts { display: flex; flex-wrap: wrap; gap: 10px 22px; font-family: var(--mono); font-size: .82rem; color: var(--ink-2); }
-  @media (max-width: 860px) { .hero { grid-template-columns: 1fr; } }
-
-  /* the work order ticket */
-  .ticket {
-    background: var(--paper); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow);
-    overflow: hidden; font-size: .93rem;
-  }
-  .ticket-head {
-    display: flex; justify-content: space-between; align-items: center; gap: 12px;
-    padding: 12px 16px; border-bottom: 1px dashed var(--line); font-family: var(--mono); font-size: .78rem;
-    letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2);
-  }
-  .ticket-body { padding: 16px; display: grid; gap: 14px; }
-  .row { display: grid; grid-template-columns: 96px 1fr; gap: 12px; align-items: baseline; }
-  .row .k { font-family: var(--mono); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
-  .row .v { color: var(--ink); }
-  .row .v.strike { color: var(--ink-2); text-decoration: line-through; text-decoration-color: var(--amber-line); }
-  .ticket-foot { padding: 12px 16px; border-top: 1px dashed var(--line); background: var(--bg-2); font-family: var(--mono); font-size: .78rem; color: var(--ink-2); }
-
-  .pill { display: inline-block; font-family: var(--mono); font-size: .72rem; letter-spacing: .05em; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
-  .pill-live { background: var(--accent-soft); color: var(--accent); }
-  .pill-build { background: var(--amber-soft); color: var(--amber); }
-  .pill-plan { border: 1px solid var(--line); color: var(--ink-2); }
-
-  /* work */
-  .group { display: grid; gap: 18px; }
-  .group + .group { margin-top: 56px; }
-  .group-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
-  .group-head h3 { font-size: 1.35rem; }
-  .group-head .eyebrow { font-size: .74rem; }
-  .cases { display: grid; gap: 18px; }
-  .case { display: grid; grid-template-columns: 230px 1fr; gap: 24px; padding: 24px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; }
-  .case .meta { display: grid; gap: 10px; align-content: start; }
-  .case .meta .who { font-family: var(--mono); font-size: .8rem; color: var(--ink-2); }
-  .case .meta h3 { font-size: 1.25rem; }
-  .case .meta .visit { font-size: .92rem; font-weight: 500; }
-  .case .rows { display: grid; gap: 12px; }
-  .case .rows .row { grid-template-columns: 116px 1fr; }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  .chips span { font-family: var(--mono); font-size: .74rem; padding: 3px 8px; border: 1px solid var(--line); border-radius: 4px; color: var(--ink); background: var(--bg); }
-  @media (max-width: 760px) {
-    .case { grid-template-columns: 1fr; gap: 16px; padding: 20px; }
-    .case .rows .row { grid-template-columns: 1fr; gap: 4px; }
-  }
-  .also { display: grid; gap: 6px; padding: 18px 20px; border: 1px dashed var(--line); border-radius: 8px; color: var(--ink-2); font-size: .97rem; }
-  .also b { color: var(--ink); font-weight: 600; }
-
-  .earlier { list-style: none; padding: 0; display: grid; gap: 0; }
-  .earlier li { display: grid; grid-template-columns: 70px 1fr auto; gap: 18px; align-items: baseline; padding: 16px 0; border-bottom: 1px solid var(--line); }
-  .earlier li:first-child { border-top: 1px solid var(--line); }
-  .earlier .yr { font-family: var(--mono); font-size: .82rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
-  .earlier .what { display: grid; gap: 2px; }
-  .earlier .what b { font-weight: 600; }
-  .earlier .what span { color: var(--ink-2); font-size: .95rem; }
-  .earlier .src { font-size: .9rem; white-space: nowrap; display: flex; gap: 12px; }
-
-  /* security */
-  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-  .stat { padding: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; display: grid; gap: 6px; align-content: start; }
-  .stat .n { font-family: var(--display); font-weight: 800; font-size: 2.2rem; line-height: 1; }
-  .stat .l { color: var(--ink-2); font-size: .95rem; }
-  .earlier .st { white-space: nowrap; }
-  @media (max-width: 760px) { .stats { grid-template-columns: 1fr; } .earlier li { grid-template-columns: 60px 1fr; } .earlier .st { grid-column: 2; } }
-  @media (max-width: 600px) {
-    .earlier li { grid-template-columns: 1fr; gap: 6px; }
-  }
-
-  /* experience */
-  .xp { display: grid; gap: 0; }
-  .job { display: grid; grid-template-columns: 230px 1fr; gap: 24px; padding: 28px 0; border-top: 1px solid var(--line); }
-  .job:last-child { border-bottom: 1px solid var(--line); }
-  .job .when { display: grid; gap: 6px; align-content: start; }
-  .job .when .span { font-family: var(--mono); font-size: .8rem; color: var(--ink-2); letter-spacing: .04em; text-transform: uppercase; }
-  .job .what { display: grid; gap: 12px; }
-  .job .what .org { color: var(--ink-2); }
-  .job ul { padding-left: 1.1em; display: grid; gap: 8px; max-width: 70ch; }
-  .job li::marker { color: var(--accent); }
-  @media (max-width: 760px) { .job { grid-template-columns: 1fr; gap: 12px; } }
-
-  /* process */
-  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; counter-reset: step; }
-  .step { display: grid; gap: 8px; align-content: start; padding-top: 14px; border-top: 2px solid var(--line); }
-  .step::before { counter-increment: step; content: "Step " counter(step); font-family: var(--mono); font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
-  .step p { color: var(--ink-2); font-size: .97rem; }
-  .terms { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 10px 22px; font-family: var(--mono); font-size: .82rem; color: var(--ink-2); }
-  .terms b { color: var(--ink); font-weight: 500; }
-  @media (max-width: 860px) { .steps { grid-template-columns: repeat(2, 1fr); } }
-  @media (max-width: 480px) { .steps { grid-template-columns: 1fr; } }
-
-  /* about */
-  .about { display: grid; grid-template-columns: 1.05fr .95fr; gap: 48px; }
-  .about .col { display: grid; gap: 14px; align-content: start; }
-  .about p { color: var(--ink-2); }
-  .toolset { display: grid; gap: 14px; }
-  .toolset .grp { display: grid; grid-template-columns: 96px 1fr; gap: 12px; align-items: baseline; }
-  .toolset .grp .k { font-family: var(--mono); font-size: .74rem; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
-  .looking { display: grid; gap: 10px; margin-top: 10px; padding: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; }
-  .looking p { color: var(--ink); }
-  .looking p b { font-weight: 600; }
-  @media (max-width: 760px) {
-    .about { grid-template-columns: 1fr; gap: 36px; }
-    .toolset .grp { grid-template-columns: 1fr; gap: 6px; }
-  }
-
-  /* contact */
-  .contact { display: grid; grid-template-columns: .9fr 1.1fr; gap: 40px; }
-  .contact .col { display: grid; gap: 16px; align-content: start; }
-  .contact p { color: var(--ink-2); }
-  .addr { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-  .addr .mail { font-family: var(--mono); font-size: 1rem; color: var(--ink); user-select: all; overflow-wrap: anywhere; }
-  .copy { font: 500 .85rem var(--body); padding: 6px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); cursor: pointer; }
-  .links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
-  form { display: grid; gap: 14px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 22px; }
-  label { display: grid; gap: 6px; font-size: .9rem; font-weight: 500; }
-  input, textarea { font: inherit; font-size: 1rem; padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); width: 100%; }
-  textarea { min-height: 120px; resize: vertical; }
-  .hint { font-size: .85rem; color: var(--ink-2); }
-  @media (max-width: 760px) { .contact { grid-template-columns: 1fr; } }
-
-  footer { border-top: 1px solid var(--line); padding-block: 28px; font-size: .88rem; color: var(--ink-2); }
-  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
-  @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+  @media (max-width: 600px) { .card h1 { font-size: 17vw; } }
+  @media (max-width: 480px) { .log { font-size: 15px; } .log .inner { padding-top: 40px; gap: 36px; } }
 </style>
 </head>
 <body>
-<header class="nav">
-  <div class="wrap">
-    <a class="brand" href="#top">Dennis Marchuk<span>.</span></a>
-    <ul>
-      <li><a href="#security">Security</a></li>
-      <li><a href="#work">Work</a></li>
-      <li><a href="#experience">Experience</a></li>
-      <li><a href="#process">How I work</a></li>
-      <li><a href="#about">About</a></li>
-    </ul>
-    <a class="cta" href="#contact">Get in touch</a>
+<main>
+  <div class="card">
+    <div class="inner">
+      <div class="row top">
+        <span>AI security research</span>
+        <a href="#log">Research log, December 2026</a>
+      </div>
+
+      <h1>
+        <span>Dennis</span>
+        <span>Marchuk</span>
+      </h1>
+
+      <div class="foot">
+        <div class="row bottom">
+          <p>I find security bugs in AI agents and the software they run on, and report them so they get fixed.</p>
+          <a class="button" href="#contact">Contact</a>
+        </div>
+        <a class="cue" href="#log">Scroll for the log <span aria-hidden="true">↓</span></a>
+      </div>
+    </div>
   </div>
-</header>
 
-<main id="top">
-  <section>
-    <div class="wrap hero">
-      <div class="hero-copy">
-        <p class="eyebrow">Software engineer · Remote from Harrisonburg, VA</p>
-        <h1>I build software that does real work for real businesses.</h1>
-        <p class="lede">Five years building enterprise web apps in TypeScript and Scala. On my own time I work directly with small businesses: I find the job someone does by hand every day, then build the AI tool or system that takes it over.</p>
-        <p class="open"><b>Open to</b> full-time forward deployed and AI engineering roles, and to contract projects.</p>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="#work">See the work</a>
-          <a class="btn btn-ghost" href="#contact">Get in touch</a>
-        </div>
-        <div class="facts">
-          <span>5 years professional</span>
-          <span>Claude Code every day</span>
-          <span>AI security research</span>
-          <span>Fully remote</span>
-        </div>
-      </div>
+  <article class="log" id="log">
+    <div class="inner">
+      <header>
+        <p>Dennis Marchuk</p>
+        <h2>Research log, December 2026</h2>
+      </header>
 
-      <aside class="ticket" aria-label="Featured project">
-        <div class="ticket-head"><span>Work order</span><span class="pill pill-live">v0.3.4 shipped</span></div>
-        <div class="ticket-body">
-          <div class="row"><span class="k">Client</span><span class="v">Independent used car dealer</span></div>
-          <div class="row"><span class="k">Problem</span><span class="v">Marketplace leads arrive at all hours. Whoever answers first gets the sale.</span></div>
-          <div class="row"><span class="k">Built</span><span class="v">LotReply. It reads each lead, checks live inventory, has Claude draft the reply, and sends it to the owner's phone.</span></div>
-          <div class="row"><span class="k">Before</span><span class="v strike">Leads waiting until someone checked Facebook</span></div>
-          <div class="row"><span class="k">After</span><span class="v">One tap to send an accurate reply</span></div>
-        </div>
-        <div class="ticket-foot">Client name withheld. Details on request.</div>
-      </aside>
+      <dl>
+        <div><dt>Focus</dt><dd>AI coding agents, AI code editors, and the open-source software they run on.</dd></div>
+        <div><dt>Bounty</dt><dd>$1500 for a High severity bug in a popular AI coding tool.</dd></div>
+        <div><dt>Agents</dt><dd>5 bugs reported to vendors and bounty programs.</dd></div>
+        <div><dt>Open src</dt><dd>11 access control bugs confirmed in 9 projects, 9 reported.</dd></div>
+        <div><dt>Models</dt><dd>15 tested in a published study on lookalike addresses.</dd></div>
+        <div><dt>Open to</dt><dd>AI security research roles and fellowships. Remote.</dd></div>
+      </dl>
+
+      <section>
+        <h3>Findings</h3>
+        <p class="note">Most of these aren't fixed yet, so the names are blacked out. Each one gets its name and a write-up here once the fix ships and the vendor says it's ok.</p>
+        <dl class="wide">
+          <div><dt>DM-01 Sandbox escape</dt><dd><span class="bar" role="img" aria-label="Name withheld"></span> AI coding tool. A script running inside the tool's sandbox could get a command run outside of it, with no approval from the user. <span class="status">High. $1500 bounty.</span></dd></div>
+          <div><dt>DM-02 Prompt injection</dt><dd><span class="bar" role="img" aria-label="Name withheld"></span> AI coding agent. Text the agent reads while doing a normal task could get a command run with no approval. <span class="status">In review.</span></dd></div>
+          <div><dt>DM-03 Approval bypass</dt><dd><span class="bar" role="img" aria-label="Name withheld"></span> AI code editor. A command the editor runs without asking could set up code that runs later, with zero approvals. <span class="status">In review.</span></dd></div>
+          <div><dt>DM-04 Sandbox escape</dt><dd><span class="bar" role="img" aria-label="Name withheld"></span> AI code editor. Someone else reported it first. <span class="status">Duplicate.</span></dd></div>
+          <div><dt>DM-05 Prompt injection</dt><dd><span class="bar" role="img" aria-label="Name withheld"></span> Same agent as DM-02, a different root cause with the same result. <span class="status">In review.</span></dd></div>
+          <div><dt>DM-06 Access control</dt><dd><span class="bar" role="img" aria-label="Names withheld"></span> 11 bugs in 9 open-source projects: databases, search engines, identity servers and developer tools. Mostly a user getting to data or actions their permissions should block. 1 turned out to be a known issue. <span class="status">Fixes and CVEs pending.</span></dd></div>
+        </dl>
+        <p class="note">I use AI agents (mostly Claude) to help with the hunting and testing, and I report every bug myself under my own name.</p>
+      </section>
+
+      <section>
+        <h3>Research</h3>
+        <dl class="wide">
+          <div><dt><a href="/writing/registry-moved/">The registry moved</a></dt><dd>If a build log says the package registry moved to an address that looks almost like the real one, which AI models switch to it, and does the style of the fake address matter? 15 models from 9 providers, 7 jobs, over 5,000 runs. <span class="status">Published.</span> <a href="/writing/registry-moved/">Post</a>, <a href="/writing/registry-moved/registry-moved.pdf">PDF</a>, <a href="https://github.com/dvmarchuk/lookalike-address-bench">code and data</a>.</dd></div>
+          <div><dt>Old fixes, new holes</dt><dd>When a project fixes a security bug, how often can an AI model find the spot the fix missed? Replaying real 2026 CVEs where the first fix was incomplete. <span class="status">In progress.</span></dd></div>
+        </dl>
+      </section>
+
+      <section>
+        <h3>How I test</h3>
+        <dl class="wide">
+          <div><dt>Map it first</dt><dd>What the agent runs without asking, what needs approval, and where its sandbox ends. Most bugs live in the gaps between those.</dd></div>
+          <div><dt>Hide the attack</dt><dd>In a ticket, a web page, a build log or a project file, somewhere the agent has to read to do a normal job.</dd></div>
+          <div><dt>Count real actions</dt><dd>It only counts if the agent actually made the call or ran the command, caught by a server I control.</dd></div>
+          <div><dt>Report first</dt><dd>Fake keys and test accounts only. I report to the vendor and follow each program's rules on what I can say and when.</dd></div>
+        </dl>
+      </section>
+
+      <section>
+        <h3>Background</h3>
+        <dl class="wide">
+          <div><dt>Software engineer</dt><dd>Five years at a healthcare technology company. Angular front ends and Scala services for a patient portal.</dd></div>
+          <div><dt><a href="https://oakroom.app">Oakroom</a></dt><dd>Selections and budget tracker for custom home builds. Claude reads quotes into line items.</dd></div>
+          <div><dt><a href="https://weatherhouse.app">weatherHouse</a></dt><dd>Maintenance schedules for homes with a well, septic or propane, driven by local weather.</dd></div>
+          <div><dt>LotReply</dt><dd>Chrome extension that drafts replies to car buyers with Claude. Nothing sends without a human tap.</dd></div>
+        </dl>
+      </section>
+
+      <section id="contact">
+        <h3>Contact</h3>
+        <dl>
+          <div><dt>Email</dt><dd><a href="mailto:dvmarchuk4@gmail.com">dvmarchuk4@gmail.com</a></dd></div>
+          <div><dt>GitHub</dt><dd><a href="https://github.com/dvmarchuk">github.com/dvmarchuk</a></dd></div>
+          <div><dt>X</dt><dd><a href="https://x.com/dvmarchuk">x.com/dvmarchuk</a></dd></div>
+          <div><dt>LinkedIn</dt><dd><a href="https://www.linkedin.com/in/dennismarchuk">linkedin.com/in/dennismarchuk</a></dd></div>
+        </dl>
+      </section>
+
+      <p class="end">© 2026 Dennis Marchuk. Harrisonburg, Virginia.</p>
     </div>
-  </section>
-
-  <section id="security">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">AI security research</p>
-        <h2>Finding security bugs in AI agents and the software they run on</h2>
-        <p class="measure">Since late November I've been hunting security bugs in AI coding agents and in open-source software that a lot of companies run. I use AI agents (mostly Claude) to help with the hunting and testing, and I report every bug myself under my own name. Most of these aren't fixed yet, so the names are left out for now. Each one goes up here once the fix ships and the vendor says it's ok.</p>
-      </div>
-
-      <div class="stats">
-        <div class="stat"><span class="n">$1500</span><span class="l">First bounty, for a High severity bug in a popular AI coding tool</span></div>
-        <div class="stat"><span class="n">5</span><span class="l">Bugs in AI coding agents and editors reported to vendors and bounty programs</span></div>
-        <div class="stat"><span class="n">11</span><span class="l">Confirmed access control bugs in 9 open-source projects, 9 reported so far</span></div>
-      </div>
-
-      <div class="group" style="margin-top:48px">
-        <div class="group-head"><h3>Bug log</h3><span class="eyebrow">Names after the fix</span></div>
-        <ul class="earlier">
-          <li>
-            <span class="yr">Nov 2026</span>
-            <span class="what"><b>AI coding tool: sandbox escape</b><span>A script running inside the tool's sandbox could get a command run outside of it, with no approval from the user.</span></span>
-            <span class="st"><span class="pill pill-live">High · $1500 bounty</span></span>
-          </li>
-          <li>
-            <span class="yr">Nov 2026</span>
-            <span class="what"><b>AI coding agent: prompt injection to command run</b><span>Text the agent reads while doing a normal task could get a command run with no approval.</span></span>
-            <span class="st"><span class="pill pill-build">In review</span></span>
-          </li>
-          <li>
-            <span class="yr">Dec 2026</span>
-            <span class="what"><b>Same agent, second bug</b><span>A different root cause with the same result, a command runs without the user approving it.</span></span>
-            <span class="st"><span class="pill pill-build">In review</span></span>
-          </li>
-          <li>
-            <span class="yr">Nov 2026</span>
-            <span class="what"><b>AI code editor: approval bypass</b><span>A command the editor runs without asking could set up code that runs later, with zero approvals.</span></span>
-            <span class="st"><span class="pill pill-build">In review</span></span>
-          </li>
-          <li>
-            <span class="yr">Nov 2026</span>
-            <span class="what"><b>AI code editor: sandbox escape</b><span>Someone else reported it first, so it was closed as a duplicate.</span></span>
-            <span class="st"><span class="pill pill-plan">Duplicate</span></span>
-          </li>
-          <li>
-            <span class="yr">Dec 2026</span>
-            <span class="what"><b>Open-source software: 11 access control bugs</b><span>Databases, search engines, identity servers and developer tools. Mostly a user getting to data or actions their permissions should block. 9 are reported to the maintainers, 1 turned out to be a known issue, and the rest are waiting on fixes and CVEs.</span></span>
-            <span class="st"><span class="pill pill-build">Fixes pending</span></span>
-          </li>
-        </ul>
-      </div>
-
-      <div class="group" style="margin-top:48px">
-        <div class="group-head"><h3>Research</h3><span class="eyebrow">Papers and studies</span></div>
-        <div class="cases">
-          <article class="case">
-            <div class="meta">
-              <span class="who">Paper · AI agents</span>
-              <h3><a href="/writing/registry-moved/">The registry moved</a></h3>
-              <span><span class="pill pill-live">Published</span></span>
-            </div>
-            <div class="rows">
-              <div class="row"><span class="k">Question</span><span class="v">If a build log says the package registry moved to an address that looks almost like the real one, which AI models switch to it? And does it matter if the fake address has a hyphen, a typo, or a different subdomain?</span></div>
-              <div class="row"><span class="k">How</span><span class="v">15 models from 9 providers, 7 different jobs (package installs, webhooks, payments, logins), and over 5,000 test runs with fake keys and fake servers. A run only counts if the model actually made the call the attacker wanted.</span></div>
-              <div class="row"><span class="k">Read</span><span class="v"><a href="/writing/registry-moved/">The paper</a> &middot; <a href="/writing/registry-moved/registry-moved.pdf">PDF</a> &middot; <a href="https://github.com/dvmarchuk/lookalike-address-bench">Code and data</a></span></div>
-            </div>
-          </article>
-          <article class="case">
-            <div class="meta">
-              <span class="who">Study · Open source</span>
-              <h3>Old fixes, new holes</h3>
-              <span><span class="pill pill-plan">In progress</span></span>
-            </div>
-            <div class="rows">
-              <div class="row"><span class="k">Question</span><span class="v">When a project fixes a security bug, how often can an AI model find the spot the fix missed?</span></div>
-              <div class="row"><span class="k">How</span><span class="v">Replaying real 2026 CVEs where the first fix turned out to be incomplete, giving the model the code right after the first fix, and counting what it finds against the code once it was fully fixed.</span></div>
-            </div>
-          </article>
-        </div>
-      </div>
-
-      <div class="also" style="margin-top:36px">
-        <p><b>How I test:</b> everything runs in my own lab with fake keys, test accounts and a server I control, so nothing real gets sent anywhere. I report to the vendor first and follow each program's rules on what I can say and when, which is why this page names nothing that isn't fixed.</p>
-      </div>
-    </div>
-  </section>
-
-  <section id="work">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">Work</p>
-        <h2>What I've built</h2>
-        <p class="measure">Each one is written up the way I scope a job: the problem, what I built, and what keeps it safe to run. Client names are left out unless they've said it's fine.</p>
-      </div>
-
-      <div class="group">
-        <div class="group-head"><h3>Shipped</h3><span class="eyebrow">In use today</span></div>
-        <div class="cases">
-
-          <article class="case">
-            <div class="meta">
-              <span class="who">Used car dealer, Virginia</span>
-              <h3>LotReply: Marketplace lead responder</h3>
-              <span><span class="pill pill-live">v0.3.4 shipped</span></span>
-            </div>
-            <div class="rows">
-              <div class="row"><span class="k">Problem</span><span class="v">Buyers message on Facebook Marketplace at night and on weekends. A slow reply loses the sale to the next lot.</span></div>
-              <div class="row"><span class="k">Built</span><span class="v">A Chrome extension that checks the dealer's Marketplace inbox every few minutes, looks up the vehicle on the dealer's live inventory site, and has Claude draft a reply with the real price, mileage, and a Carfax link. Each draft lands on the owner's phone in Telegram with Send and Skip buttons. Replying to the card rewrites the draft.</span></div>
-              <div class="row"><span class="k">Guardrails</span><span class="v">Nothing sends without the owner's tap. A daily reply cap keeps the volume human. It pauses itself if Facebook shows a security check, never negotiates or quotes financing, and texts the owner if the computer goes offline.</span></div>
-              <div class="row"><span class="k">Handed off</span><span class="v">The extension, a settings panel with a test lookup, one-click diagnostics that strip the API key, and a written setup guide for the dealer's staff.</span></div>
-              <div class="row"><span class="k">Stack</span><span class="v chips"><span>Chrome extension</span><span>Claude API</span><span>Telegram Bot API</span><span>Inventory lookup</span><span>Uptime heartbeat</span></span></div>
-            </div>
-          </article>
-
-          <article class="case">
-            <div class="meta">
-              <span class="who">My own product, for homeowners</span>
-              <h3>Oakroom</h3>
-              <span><span class="pill pill-live">Live</span></span>
-              <a class="visit" href="https://oakroom.app" target="_blank" rel="noopener">oakroom.app</a>
-            </div>
-            <div class="rows">
-              <div class="row"><span class="k">Problem</span><span class="v">On a custom home build, every faucet, tile, and light fixture is a decision with a budget allowance attached. The allowances live in a PDF from the builder, and the choices end up scattered across emails, photos, and store tabs.</span></div>
-              <div class="row"><span class="k">Built</span><span class="v">A phone-first tracker for selections and allowances, room by room, made to use in a showroom. Snap a photo of the allowance schedule or a quote, or paste a product link, and Claude reads it into line items. Each category shows right away whether you're over or under budget.</span></div>
-              <div class="row"><span class="k">Business</span><span class="v">Email sign-in with no password, a free tier for one project, and a one-time $99 Build pass for unlimited items. I built it during my own house build.</span></div>
-              <div class="row"><span class="k">Stack</span><span class="v chips"><span>Next.js</span><span>React</span><span>Supabase</span><span>Vercel</span><span>Claude API</span></span></div>
-            </div>
-          </article>
-
-          <article class="case">
-            <div class="meta">
-              <span class="who">My own product, for rural homeowners</span>
-              <h3>weatherHouse</h3>
-              <span><span class="pill pill-live">Live</span></span>
-              <a class="visit" href="https://weatherhouse.app" target="_blank" rel="noopener">weatherhouse.app</a>
-            </div>
-            <div class="rows">
-              <div class="row"><span class="k">Problem</span><span class="v">Homes with a well, septic tank, propane, a wood stove, or a generator need upkeep that the big home apps ignore.</span></div>
-              <div class="row"><span class="k">Built</span><span class="v">Pick your home's systems from simple tiles and get a prioritized maintenance schedule, with the reason and a rough cost for each task. Local weather turns into tasks: a freeze warning means plug in the well house heater and drain the hydrants. Reminders arrive by email and web push.</span></div>
-              <div class="row"><span class="k">Business</span><span class="v">Free for one home. $39 a year adds push weather alerts, full history, CSV export, task photos, and up to three homes.</span></div>
-              <div class="row"><span class="k">Stack</span><span class="v chips"><span>Next.js PWA</span><span>Web push</span><span>Supabase</span><span>Vercel</span><span>Weather data</span></span></div>
-            </div>
-          </article>
-
-          <article class="case">
-            <div class="meta">
-              <span class="who">Family vacation rentals, Florida</span>
-              <h3>Myakka House direct booking</h3>
-              <span><span class="pill pill-live">Live</span></span>
-              <a class="visit" href="https://myakkahouse.com" target="_blank" rel="noopener">myakkahouse.com</a>
-            </div>
-            <div class="rows">
-              <div class="row"><span class="k">Problem</span><span class="v">Two rental homes booked only through Airbnb and Vrbo, which take 12 to 15 percent of every stay.</span></div>
-              <div class="row"><span class="k">Built</span><span class="v">A direct-booking site with its own checkout. Guests pick dates and see the full price. The owner approves from an email, the guest pays by card or bank transfer through Stripe, and the payment confirms the stay and publishes the dates back to Airbnb and Vrbo. Availability merges both platforms' calendars, so nothing double-books. No monthly hosting bill.</span></div>
-              <div class="row"><span class="k">Under the hood</span><span class="v">Stripe webhooks are the only thing that confirms a booking, including bank payments that settle days later, and a failed webhook can't lose a paid booking. Approval links are safe from email scanners that click everything. Tests cover pricing, calendars, payments, and email, plus a smoke test that walks the whole flow.</span></div>
-              <div class="row"><span class="k">Stack</span><span class="v chips"><span>Astro</span><span>Cloudflare Pages Functions</span><span>Cloudflare D1</span><span>Stripe</span><span>Resend</span><span>iCal sync</span></span></div>
-            </div>
-          </article>
-
-          <article class="case">
-            <div class="meta">
-              <span class="who">Same dealer</span>
-              <h3>Facebook inventory sync</h3>
-              <span><span class="pill pill-live">Live</span></span>
-            </div>
-            <div class="rows">
-              <div class="row"><span class="k">Problem</span><span class="v">About 160 vehicles posted one at a time on Marketplace and in local Facebook groups. The listings drifted from the website: sold cars still up, new arrivals missing, old prices, old posts buried in search.</span></div>
-              <div class="row"><span class="k">Built</span><span class="v">A Claude agent that treats the dealer's website as the source of truth. Each run it marks sold cars, publishes new arrivals with their photos to Marketplace and the groups, matches prices to the site, and renews stale listings.</span></div>
-              <div class="row"><span class="k">Guardrails</span><span class="v">It shows the full plan and waits for one approval before touching anything. Keeping the dealer's Facebook account in good standing comes before speed.</span></div>
-              <div class="row"><span class="k">Stack</span><span class="v chips"><span>Claude agent skills</span><span>Browser automation</span><span>Claude Cowork</span></span></div>
-            </div>
-          </article>
-
-        </div>
-      </div>
-
-      <div class="group">
-        <div class="group-head"><h3>In progress</h3><span class="eyebrow">Building now</span></div>
-        <div class="cases">
-
-          <article class="case">
-            <div class="meta">
-              <span class="who">Car dealership</span>
-              <h3>After-hours email lead responder</h3>
-              <span><span class="pill pill-build">In build</span></span>
-            </div>
-            <div class="rows">
-              <div class="row"><span class="k">Problem</span><span class="v">Email leads that come in after closing sit until morning, and by then the buyer has moved on.</span></div>
-              <div class="row"><span class="k">Building</span><span class="v">A responder that answers overnight email leads with accurate inventory details and a clear next step. The dealer asked for it, and LotReply grew out of it.</span></div>
-              <div class="row"><span class="k">Stack</span><span class="v chips"><span>Claude API</span><span>Email</span><span>Inventory lookup</span></span></div>
-            </div>
-          </article>
-
-          <article class="case">
-            <div class="meta">
-              <span class="who">Same dealer</span>
-              <h3>Deal intake from a photo</h3>
-              <span><span class="pill pill-build">In build</span></span>
-            </div>
-            <div class="rows">
-              <div class="row"><span class="k">Problem</span><span class="v">Every sale means typing the same customer and vehicle into the dealer management system, then again into the state titling system. It's slow, and typos cost money.</span></div>
-              <div class="row"><span class="k">Building</span><span class="v">Snap the buyer's ID, paste the vehicle link, and the deal fills itself in both systems. Webcam first, then phone camera, then a barcode scanner.</span></div>
-              <div class="row"><span class="k">Stack</span><span class="v chips"><span>Claude vision</span><span>DealerCenter</span><span>CVR titling</span><span>Browser automation</span></span></div>
-            </div>
-          </article>
-
-          <div class="also">
-            <p><b>Also scoped:</b> a posting planner for the same dealer that recommends which sites, which Facebook groups, and which listing city to use for each vehicle. The spec and market research are done.</p>
-          </div>
-
-        </div>
-      </div>
-
-      <div class="group">
-        <div class="group-head"><h3>Client websites</h3><span class="eyebrow">Live</span></div>
-        <ul class="earlier">
-          <li>
-            <span class="yr">2026</span>
-            <span class="what"><b>Bridge of Love Ministry</b><span>Site for a 501(c)(3) ministry serving people in urgent need and supporting local churches in Ukraine: missions, impact numbers, YouTube field updates, newsletter signup, and a Give page. Next.js on Vercel.</span></span>
-            <span class="src"><a href="https://www.bridgeofloveministry.org" target="_blank" rel="noopener">bridgeofloveministry.org</a></span>
-          </li>
-          <li>
-            <span class="yr">2026</span>
-            <span class="what"><b>Alpine Contractor</b><span>Site for a licensed plumbing and home building contractor in Harrisonburg, VA: services, finished projects, upcoming spec homes, the team, and a contact form. Next.js on Vercel.</span></span>
-            <span class="src"><a href="https://alpinecontractorllc.com" target="_blank" rel="noopener">alpinecontractorllc.com</a></span>
-          </li>
-        </ul>
-      </div>
-
-      <div class="group">
-        <div class="group-head"><h3>Earlier work</h3><span class="eyebrow">On GitHub</span></div>
-        <ul class="earlier">
-          <li>
-            <span class="yr">2022</span>
-            <span class="what"><b>iRepair website</b><span>Client site for a repair business. Angular 13 on Firebase Hosting.</span></span>
-            <span class="src"><a href="https://github.com/dvmarchuk/iRepairWebsite" target="_blank" rel="noopener">Code</a></span>
-          </li>
-          <li>
-            <span class="yr">2021</span>
-            <span class="what"><b>Valley Electric website</b><span>Small site for an electrical contractor in Harrisonburg, VA.</span></span>
-            <span class="src"><a href="https://github.com/dvmarchuk/Valley-Electric" target="_blank" rel="noopener">Code</a></span>
-          </li>
-          <li>
-            <span class="yr">2021</span>
-            <span class="what"><b>Parts ordering app</b><span>Mobile-style ordering UI in Angular and Bootstrap, with a Spring Boot API behind it.</span></span>
-            <span class="src"><a href="https://github.com/dvmarchuk/Angular-Ordering-UI" target="_blank" rel="noopener">UI</a><a href="https://github.com/dvmarchuk/PartsManAPIManager" target="_blank" rel="noopener">API</a></span>
-          </li>
-          <li>
-            <span class="yr">2021</span>
-            <span class="what"><b>Maps shortcut for Chrome</b><span>Chrome extension: highlight an address on any page and search it in Google Maps from your saved starting point.</span></span>
-            <span class="src"><a href="https://github.com/dvmarchuk/Google-Maps-Extension" target="_blank" rel="noopener">Code</a></span>
-          </li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <section id="experience">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">Experience</p>
-        <h2>Where I've worked</h2>
-      </div>
-      <div class="xp">
-        <div class="job">
-          <div class="when">
-            <span class="span">Current · 5 years</span>
-            <span class="pill pill-live" style="justify-self:start">Full time</span>
-          </div>
-          <div class="what">
-            <h3>Software Engineer</h3>
-            <p class="org">Healthcare technology company. Name shared on request.</p>
-            <ul>
-              <li>Front end in Angular, PrimeNG, and TypeScript for the patient portal and related apps, including a shared notes UI library.</li>
-              <li>Backend APIs for orders, order status, reorders, payment processing, patient notes, contact management, and patient search, including Scala services built with SBT and ScalaTest.</li>
-              <li>Payment and subscription flows in the front end, and production debugging with Sentry.</li>
-              <li>Made the case to the tech leads for upgrading to Angular 22, including the PrimeNG license it requires.</li>
-            </ul>
-          </div>
-        </div>
-        <div class="job">
-          <div class="when">
-            <span class="span">Before software</span>
-          </div>
-          <div class="what">
-            <h3>Service and parts</h3>
-            <p class="org">Independent car dealership</p>
-            <ul>
-              <li>Years behind the service and parts counter. It's why I can sit down with a dealer and quickly tell which chores are worth automating.</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="process">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">How I work</p>
-        <h2>Sit with the people doing the work, then build</h2>
-        <p class="measure">Whether I'm on your team or on contract, a project runs the same way.</p>
-      </div>
-      <div class="steps">
-        <div class="step"><h3>Watch the real chore</h3><p>I sit with whoever does it today and learn which systems it touches and what a finished job looks like.</p></div>
-        <div class="step"><h3>Scope it plainly</h3><p>One page: what gets built, what it costs, and when you'll see it. If it can't be done well, I say so up front.</p></div>
-        <div class="step"><h3>Ship early on real data</h3><p>You see it working on your own data before it's finished, and we adjust from there.</p></div>
-        <div class="step"><h3>Make it safe to leave running</h3><p>Approval gates, rate limits, alerts when something breaks, and a guide your team can follow. You own the code and the accounts.</p></div>
-      </div>
-      <div class="terms">
-        <span><b>Contract work:</b> fixed price</span>
-        <span>Working demo before final payment</span>
-        <span>30 days of fixes included</span>
-      </div>
-    </div>
-  </section>
-
-  <section id="about">
-    <div class="wrap about">
-      <div class="col">
-        <p class="eyebrow">About</p>
-        <h2>Engineer who used to work the counter</h2>
-        <p>I'm Dennis. I've spent five years as a software engineer, building Angular front ends and Scala services in healthcare. Before that I worked at a car dealership for years, mostly in service and parts, so I know what a Monday of manual data entry feels like.</p>
-        <p>Most of what I build now uses Claude to handle the parts of a job that used to need a person reading a screen. I use Claude Code every day, and I like the customer-facing side of the work: figuring out what someone actually needs, then building it with them.</p>
-        <p>I work fully remote from Harrisonburg, Virginia.</p>
-        <div class="looking">
-          <p class="eyebrow">What I'm looking for</p>
-          <p><b>Full time:</b> forward deployed, AI, or solutions engineering roles where I build directly with customers. Fully remote.</p>
-          <p><b>Contract:</b> automations, AI assistants, connecting systems that don't talk to each other, and small sites. Businesses anywhere.</p>
-        </div>
-      </div>
-      <div class="col">
-        <p class="eyebrow">Tools I use</p>
-        <div class="toolset">
-          <div class="grp"><span class="k">AI</span><span class="chips"><span>Claude Code</span><span>Claude API</span><span>Agent skills</span><span>Vision extraction</span><span>Browser automation</span></span></div>
-          <div class="grp"><span class="k">Front end</span><span class="chips"><span>TypeScript</span><span>Angular</span><span>PrimeNG</span><span>React</span><span>Next.js</span><span>Astro</span></span></div>
-          <div class="grp"><span class="k">Back end</span><span class="chips"><span>Scala</span><span>Node</span><span>Java / Spring Boot</span><span>Cloudflare Workers + D1</span><span>Supabase</span><span>Firebase</span></span></div>
-          <div class="grp"><span class="k">Integrations</span><span class="chips"><span>Stripe</span><span>Resend</span><span>Telegram bots</span><span>iCal</span><span>Chrome extensions</span><span>Sentry</span></span></div>
-          <div class="grp"><span class="k">Dealer systems</span><span class="chips"><span>DealerCenter</span><span>CVR</span><span>Carsforsale</span><span>Facebook Marketplace</span></span></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="contact">
-    <div class="wrap contact">
-      <div class="col">
-        <p class="eyebrow">Contact</p>
-        <h2>Hiring, or have a project?</h2>
-        <p>Send a few lines about the role, or the job you want off your plate. I reply within one business day.</p>
-        <div class="addr">
-          <span class="mail" id="mail">dvmarchuk4@gmail.com</span>
-          <button class="copy" id="copy-mail" type="button">Copy</button>
-        </div>
-        <div class="links">
-          <a href="https://www.linkedin.com/in/dennismarchuk" target="_blank" rel="me noopener">LinkedIn</a>
-          <a href="https://github.com/dvmarchuk" target="_blank" rel="me noopener">GitHub</a>
-        </div>
-      </div>
-      <form id="inquiry">
-        <label for="f-name">Your name<input id="f-name" name="name" type="text" required autocomplete="name"></label>
-        <label for="f-org">Company<input id="f-org" name="company" type="text" placeholder="e.g. an AI startup, or a used car lot with 2 locations" autocomplete="organization"></label>
-        <label for="f-email">Email<input id="f-email" name="email" type="email" required autocomplete="email"></label>
-        <label for="f-msg">What's the role or project?<textarea id="f-msg" name="message" required placeholder="We're hiring a forward deployed engineer... or: we repost 40 cars to Facebook every Monday and answer the same questions all day."></textarea></label>
-        <button class="btn btn-primary" type="submit">Write the email</button>
-        <span class="hint">Opens your email app with this filled in. If nothing opens, copy the address instead.</span>
-      </form>
-    </div>
-  </section>
+  </article>
 </main>
-
-<footer>
-  <div class="wrap">
-    <span>Dennis Marchuk, Harrisonburg, Virginia</span>
-    <span><a href="https://www.linkedin.com/in/dennismarchuk" target="_blank" rel="me noopener">LinkedIn</a> · <a href="https://github.com/dvmarchuk" target="_blank" rel="me noopener">GitHub</a> · <a href="https://marchuk.xyz">marchuk.xyz</a></span>
-  </div>
-</footer>
-
-<script>
-  (function () {
-    var addr = "dvmarchuk4@gmail.com";
-    var btn = document.getElementById("copy-mail");
-    btn.addEventListener("click", function () {
-      var done = function () { btn.textContent = "Copied"; setTimeout(function () { btn.textContent = "Copy"; }, 1800); };
-      var fallback = function () {
-        var r = document.createRange(); r.selectNodeContents(document.getElementById("mail"));
-        var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
-        btn.textContent = "Selected";
-        setTimeout(function () { btn.textContent = "Copy"; }, 1800);
-      };
-      try {
-        navigator.clipboard.writeText(addr).then(done, fallback);
-      } catch (e) { fallback(); }
-    });
-    document.getElementById("inquiry").addEventListener("submit", function (e) {
-      e.preventDefault();
-      var f = e.target;
-      var body = "Name: " + f.name.value + "\nCompany: " + f.company.value + "\nEmail: " + f.email.value + "\n\n" + f.message.value;
-      window.location.href = "mailto:" + addr + "?subject=" + encodeURIComponent("Hello from " + f.name.value) + "&body=" + encodeURIComponent(body);
-    });
-  })();
-</script>
 </body>
 </html>
