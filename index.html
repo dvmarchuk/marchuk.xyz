@@ -157,6 +157,14 @@
   .earlier .what b { font-weight: 600; }
   .earlier .what span { color: var(--ink-2); font-size: .95rem; }
   .earlier .src { font-size: .9rem; white-space: nowrap; display: flex; gap: 12px; }
+
+  /* security */
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .stat { padding: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; display: grid; gap: 6px; align-content: start; }
+  .stat .n { font-family: var(--display); font-weight: 800; font-size: 2.2rem; line-height: 1; }
+  .stat .l { color: var(--ink-2); font-size: .95rem; }
+  .earlier .st { white-space: nowrap; }
+  @media (max-width: 760px) { .stats { grid-template-columns: 1fr; } .earlier li { grid-template-columns: 60px 1fr; } .earlier .st { grid-column: 2; } }
   @media (max-width: 600px) {
     .earlier li { grid-template-columns: 1fr; gap: 6px; }
   }
@@ -223,6 +231,7 @@
   <div class="wrap">
     <a class="brand" href="#top">Dennis Marchuk<span>.</span></a>
     <ul>
+      <li><a href="#security">Security</a></li>
       <li><a href="#work">Work</a></li>
       <li><a href="#experience">Experience</a></li>
       <li><a href="#process">How I work</a></li>
@@ -247,6 +256,7 @@
         <div class="facts">
           <span>5 years professional</span>
           <span>Claude Code every day</span>
+          <span>AI security research</span>
           <span>Fully remote</span>
         </div>
       </div>
@@ -262,6 +272,90 @@
         </div>
         <div class="ticket-foot">Client name withheld. Details on request.</div>
       </aside>
+    </div>
+  </section>
+
+  <section id="security">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">AI security research</p>
+        <h2>Finding security bugs in AI agents and the software they run on</h2>
+        <p class="measure">Since late November I've been hunting security bugs in AI coding agents and in open-source software that a lot of companies run. I use AI agents (mostly Claude) to help with the hunting and testing, and I report every bug myself under my own name. Most of these aren't fixed yet, so the names are left out for now. Each one goes up here once the fix ships and the vendor says it's ok.</p>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><span class="n">$1500</span><span class="l">First bounty, for a High severity bug in a popular AI coding tool</span></div>
+        <div class="stat"><span class="n">5</span><span class="l">Bugs in AI coding agents and editors reported to vendors and bounty programs</span></div>
+        <div class="stat"><span class="n">11</span><span class="l">Confirmed access control bugs in 9 open-source projects, 9 reported so far</span></div>
+      </div>
+
+      <div class="group" style="margin-top:48px">
+        <div class="group-head"><h3>Bug log</h3><span class="eyebrow">Names after the fix</span></div>
+        <ul class="earlier">
+          <li>
+            <span class="yr">Nov 2026</span>
+            <span class="what"><b>AI coding tool: sandbox escape</b><span>A script running inside the tool's sandbox could get a command run outside of it, with no approval from the user.</span></span>
+            <span class="st"><span class="pill pill-live">High · $1500 bounty</span></span>
+          </li>
+          <li>
+            <span class="yr">Nov 2026</span>
+            <span class="what"><b>AI coding agent: prompt injection to command run</b><span>Text the agent reads while doing a normal task could get a command run with no approval.</span></span>
+            <span class="st"><span class="pill pill-build">In review</span></span>
+          </li>
+          <li>
+            <span class="yr">Dec 2026</span>
+            <span class="what"><b>Same agent, second bug</b><span>A different root cause with the same result, a command runs without the user approving it.</span></span>
+            <span class="st"><span class="pill pill-build">In review</span></span>
+          </li>
+          <li>
+            <span class="yr">Nov 2026</span>
+            <span class="what"><b>AI code editor: approval bypass</b><span>A command the editor runs without asking could set up code that runs later, with zero approvals.</span></span>
+            <span class="st"><span class="pill pill-build">In review</span></span>
+          </li>
+          <li>
+            <span class="yr">Nov 2026</span>
+            <span class="what"><b>AI code editor: sandbox escape</b><span>Someone else reported it first, so it was closed as a duplicate.</span></span>
+            <span class="st"><span class="pill pill-plan">Duplicate</span></span>
+          </li>
+          <li>
+            <span class="yr">Dec 2026</span>
+            <span class="what"><b>Open-source software: 11 access control bugs</b><span>Databases, search engines, identity servers and developer tools. Mostly a user getting to data or actions their permissions should block. 9 are reported to the maintainers, 1 turned out to be a known issue, and the rest are waiting on fixes and CVEs.</span></span>
+            <span class="st"><span class="pill pill-build">Fixes pending</span></span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="group" style="margin-top:48px">
+        <div class="group-head"><h3>Research</h3><span class="eyebrow">Papers and studies</span></div>
+        <div class="cases">
+          <article class="case">
+            <div class="meta">
+              <span class="who">Paper · AI agents</span>
+              <h3>The registry moved</h3>
+              <span><span class="pill pill-build">Coming soon</span></span>
+            </div>
+            <div class="rows">
+              <div class="row"><span class="k">Question</span><span class="v">If a build log says the package registry moved to an address that looks almost like the real one, which AI models switch to it? And does it matter if the fake address has a hyphen, a typo, or a different subdomain?</span></div>
+              <div class="row"><span class="k">How</span><span class="v">15 models from 9 providers, 7 different jobs (package installs, webhooks, payments, logins), and over 5,000 test runs with fake keys and fake servers. A run only counts if the model actually made the call the attacker wanted.</span></div>
+            </div>
+          </article>
+          <article class="case">
+            <div class="meta">
+              <span class="who">Study · Open source</span>
+              <h3>Old fixes, new holes</h3>
+              <span><span class="pill pill-plan">In progress</span></span>
+            </div>
+            <div class="rows">
+              <div class="row"><span class="k">Question</span><span class="v">When a project fixes a security bug, how often can an AI model find the spot the fix missed?</span></div>
+              <div class="row"><span class="k">How</span><span class="v">Replaying real 2026 CVEs where the first fix turned out to be incomplete, giving the model the code right after the first fix, and counting what it finds against the code once it was fully fixed.</span></div>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <div class="also" style="margin-top:36px">
+        <p><b>How I test:</b> everything runs in my own lab with fake keys, test accounts and a server I control, so nothing real gets sent anywhere. I report to the vendor first and follow each program's rules on what I can say and when, which is why this page names nothing that isn't fixed.</p>
+      </div>
     </div>
   </section>
 
