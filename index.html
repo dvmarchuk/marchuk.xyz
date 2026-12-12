@@ -3,355 +3,161 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Dennis Marchuk, AI security researcher. I hunt security bugs in AI coding agents and the open-source software they run on, and report each one so it gets fixed.">
+<meta name="description" content="Dennis Marchuk, AI security research. I find security bugs in AI agents and the open-source software they run on, and report them so they get fixed.">
 <link rel="canonical" href="https://marchuk.xyz/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Dennis Marchuk, AI security research">
 <meta property="og:description" content="Security bugs in AI coding agents and open-source software, a $1500 bounty, and research on how AI agents get tricked.">
 <meta property="og:url" content="https://marchuk.xyz/">
-<title>Dennis Marchuk, AI security research</title>
+<title>Dennis Marchuk. AI security research</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Newsreader:opsz,wght@6..72,300..600&display=swap">
 <style>
-  :root {
-    --bg: #F3F0E8;
-    --bg-2: #EAE6DB;
-    --paper: #FBFAF6;
-    --ink: #151515;
-    --ink-2: #57544D;
-    --line: #D6D1C4;
-    --accent: #C43E17;
-    --accent-soft: #F6DED3;
-    --ok: #2F6B45;
-    --ok-soft: #DCEADF;
-    --wait: #8A5A00;
-    --wait-soft: #F3E6C7;
-    --bar: #151515;
-    --serif: "Newsreader", Georgia, "Times New Roman", serif;
-    --sans: "Inter", "Segoe UI", Roboto, system-ui, sans-serif;
-    --mono: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      color-scheme: dark;
-      --bg: #111110; --bg-2: #191917; --paper: #1A1A18; --ink: #ECE9E1; --ink-2: #A29E94; --line: #2E2D2A;
-      --accent: #F0754C; --accent-soft: #3A2017; --ok: #7CC495; --ok-soft: #1A2E21;
-      --wait: #E3B45A; --wait-soft: #33290F; --bar: #ECE9E1;
-    }
-  }
-  * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 17px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
-  a { color: var(--ink); text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 4px; }
-  a:hover { color: var(--accent); }
-  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-  h1, h2, h3 { margin: 0; font-weight: 500; text-wrap: balance; }
-  p { margin: 0; }
-  .wrap { max-width: 1100px; margin: 0 auto; padding-left: max(22px, env(safe-area-inset-left)); padding-right: max(22px, env(safe-area-inset-right)); }
-  .mono { font-family: var(--mono); }
-  .label { font-family: var(--mono); font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+  html { color-scheme: light; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body { margin: 0; }
+  a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1px; }
 
-  /* top bar */
-  .top { border-bottom: 1px solid var(--line); }
-  .top .wrap { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-block: 16px; }
-  .name { font-family: var(--serif); font-size: 1.3rem; font-weight: 600; text-decoration: none; color: var(--ink); }
-  .top nav { display: flex; gap: 24px; font-size: .92rem; }
-  .top nav a { text-decoration: none; color: var(--ink-2); }
-  .top nav a:hover { color: var(--ink); }
-  @media (max-width: 640px) { .top nav { display: none; } }
+  /* title card */
+  .card { --ink: #111214; --ground: #F2F3F4; --muted: #4C5157; min-height: 100svh; display: flex; background: var(--ground); color: var(--ink); font-family: Newsreader, Georgia, "Times New Roman", serif; accent-color: var(--ink); }
+  .card ::selection { background: var(--ink); color: var(--ground); }
+  .card a:hover { color: var(--muted); }
+  .card :focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+  .card .inner { flex: 1; box-sizing: border-box; width: 100%; max-width: 1440px; margin: 0 auto; padding: clamp(24px, 3.4vw, 48px) clamp(20px, 5vw, 80px); display: flex; flex-direction: column; justify-content: space-between; gap: 40px; }
+  .card .row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; }
+  .card .row a { display: inline-flex; align-items: center; min-height: 44px; }
+  .card .top { gap: 0 40px; padding-bottom: 8px; border-bottom: 1px solid var(--ink); font-size: 18px; line-height: 1.4; }
+  .card h1 { margin: 0; display: flex; flex-direction: column; font-size: clamp(56px, 13vw, 196px); line-height: .9; font-weight: 300; letter-spacing: -0.045em; }
+  .card .bottom { align-items: center; gap: 14px 48px; padding-top: 12px; border-top: 1px solid var(--ink); font-size: 22px; line-height: 1.4; }
+  .card .bottom p { margin: 0; max-width: 46ch; text-wrap: balance; }
+  .card .row a.button { padding: 0 22px; border: 1px solid var(--ink); font-size: 18px; text-decoration: none; }
+  .card .row a.button:hover { background: var(--ink); color: var(--ground); }
+  .card .cue { display: flex; align-items: center; justify-content: center; gap: 1ch; min-height: 44px; margin-top: 4px; font-family: "IBM Plex Mono", Menlo, Consolas, monospace; font-size: 13px; letter-spacing: .04em; color: var(--muted); text-decoration: none; }
+  .card .cue:hover { color: var(--ink); }
 
-  /* hero */
-  .hero { padding-block: 84px 64px; }
-  .hero .label { margin-bottom: 22px; }
-  .hero h1 { font-family: var(--serif); font-size: clamp(2.5rem, 6.2vw, 4.9rem); line-height: 1.02; letter-spacing: -0.02em; max-width: 15ch; }
-  .hero h1 em { font-style: italic; color: var(--accent); }
-  .hero .lede { margin-top: 28px; max-width: 60ch; font-size: 1.15rem; color: var(--ink-2); }
-  .hero .open { margin-top: 18px; font-size: .98rem; }
-  .hero .open b { font-weight: 600; }
-  .ledger { margin-top: 56px; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 2px solid var(--ink); }
-  .ledger div { padding: 18px 18px 0 0; display: grid; gap: 4px; align-content: start; }
-  .ledger div + div { padding-left: 18px; border-left: 1px solid var(--line); }
-  .ledger .n { font-family: var(--serif); font-size: 2.6rem; line-height: 1; }
-  .ledger .t { font-size: .92rem; color: var(--ink-2); }
-  @media (max-width: 760px) {
-    .ledger { grid-template-columns: 1fr 1fr; }
-    .ledger div { padding: 18px 12px 18px 0; border-bottom: 1px solid var(--line); }
-    .ledger div + div { padding-left: 0; border-left: 0; }
-    .ledger div:nth-child(even) { padding-left: 14px; border-left: 1px solid var(--line); }
-  }
+  /* log */
+  .log { --ink: #111111; --muted: #555555; background: #FFFFFF; color: var(--ink); font-family: "IBM Plex Mono", Menlo, Consolas, monospace; font-size: 17px; line-height: 1.65; accent-color: var(--ink); }
+  .log ::selection { background: var(--ink); color: #FFFFFF; }
+  .log a:hover { color: var(--muted); }
+  .log :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  .log .inner { box-sizing: border-box; max-width: 1440px; margin: 0 auto; padding: 72px clamp(20px, 5vw, 80px) 96px; display: flex; flex-direction: column; gap: 44px; }
+  .log .inner > * { max-width: 78ch; }
+  .log h2, .log h3 { margin: 0; font-size: inherit; line-height: inherit; font-weight: 600; }
+  .log p { margin: 0; }
+  .log header, .log section { display: flex; flex-direction: column; gap: 10px; }
+  .log header { gap: 4px; }
+  .log header p { font-weight: 600; }
+  .log header h2 { font-weight: 400; }
+  .log dl { margin: 0; padding: 20px 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); display: flex; flex-direction: column; gap: 6px; }
+  .log dl div { display: flex; flex-wrap: wrap; gap: 0 2ch; }
+  .log dt { flex: 0 0 10ch; color: var(--muted); }
+  .log dd { flex: 1 1 30ch; margin: 0; }
+  .log dl.wide { gap: 14px; }
+  .log .wide dt { flex-basis: 22ch; color: var(--ink); font-weight: 600; }
+  .log .note { color: var(--muted); }
+  .log .bar { display: inline-block; width: 9ch; height: .9em; background: var(--ink); vertical-align: -0.1em; }
+  .log .status { color: var(--muted); }
+  .log .end { padding-top: 20px; border-top: 1px solid var(--ink); color: var(--muted); }
 
-  /* sections */
-  section { padding-block: 72px; border-top: 1px solid var(--line); }
-  .head { display: grid; grid-template-columns: 220px 1fr; gap: 28px; margin-bottom: 36px; }
-  .head h2 { font-family: var(--serif); font-size: clamp(1.8rem, 3.4vw, 2.6rem); line-height: 1.08; letter-spacing: -0.01em; }
-  .head p { margin-top: 12px; color: var(--ink-2); max-width: 62ch; }
-  .body { margin-left: 248px; }
-  @media (max-width: 860px) { .head { grid-template-columns: 1fr; gap: 10px; } .body { margin-left: 0; } }
-
-  /* bug log */
-  .log { width: 100%; border-collapse: collapse; table-layout: fixed; }
-  .log col.c-id { width: 112px; } .log col.c-who { width: 190px; } .log col.c-st { width: 150px; }
-  .log th { text-align: left; font-family: var(--mono); font-weight: 500; font-size: .72rem; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-2); padding: 0 14px 10px 0; border-bottom: 2px solid var(--ink); }
-  .log td { padding: 16px 14px 16px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
-  .log .id { font-family: var(--mono); font-size: .82rem; color: var(--ink-2); white-space: nowrap; }
-  .log .what b { display: block; font-weight: 600; }
-  .log .what span { color: var(--ink-2); font-size: .95rem; }
-  .st { text-align: right; }
-  .log th:last-child, .log td:last-child { padding-right: 0; }
-  .redact { display: inline-block; width: 7.5em; height: .95em; background: var(--bar); vertical-align: -0.12em; border-radius: 1px; }
-  .who small { display: block; font-family: var(--mono); font-size: .72rem; color: var(--ink-2); margin-top: 4px; }
-  .tag { display: inline-block; font-family: var(--mono); font-size: .72rem; padding: 3px 8px; border-radius: 3px; white-space: nowrap; }
-  .tag.paid { background: var(--ok-soft); color: var(--ok); }
-  .tag.wait { background: var(--wait-soft); color: var(--wait); }
-  .tag.dup { border: 1px solid var(--line); color: var(--ink-2); }
-  .note { margin-top: 18px; font-size: .9rem; color: var(--ink-2); max-width: 70ch; }
-  @media (max-width: 760px) {
-    .log thead { display: none; }
-    .log, .log tbody, .log tr, .log td { display: block; }
-    .log tr { padding: 16px 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; }
-    .log td { padding: 0; border: 0; }
-    .log .id { grid-column: 1; }
-    .log .st { grid-column: 2; grid-row: 1; text-align: right; }
-    .log .what, .log .who { grid-column: 1 / -1; }
-    .log colgroup { display: none; }
-  }
-
-  /* research */
-  .papers { display: grid; gap: 18px; }
-  .paper { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 28px; display: grid; grid-template-columns: 1fr 1.4fr; gap: 32px; }
-  .paper h3 a { text-decoration: none; }
-  .paper h3 { font-family: var(--serif); font-size: 1.75rem; line-height: 1.1; margin-top: 10px; }
-  .paper .status { margin-top: 16px; }
-  .paper dl { margin: 0; display: grid; gap: 14px; }
-  .paper dt { font-family: var(--mono); font-size: .72rem; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-2); }
-  .paper dd { margin: 2px 0 0; }
-  @media (max-width: 760px) { .paper { grid-template-columns: 1fr; gap: 18px; padding: 22px; } }
-
-  /* method */
-  .steps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0; border-top: 2px solid var(--ink); counter-reset: s; }
-  .step { padding: 22px 24px 24px 0; border-bottom: 1px solid var(--line); counter-increment: s; }
-  .step:nth-child(even) { padding-left: 24px; border-left: 1px solid var(--line); }
-  .step h3 { font-size: 1.05rem; font-weight: 600; }
-  .step h3::before { content: "0" counter(s); font-family: var(--mono); font-size: .8rem; color: var(--accent); margin-right: 10px; }
-  .step p { margin-top: 8px; color: var(--ink-2); font-size: .97rem; }
-  @media (max-width: 760px) { .steps { grid-template-columns: 1fr; } .step:nth-child(even) { padding-left: 0; border-left: 0; } }
-
-  /* background */
-  .bg-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; }
-  .bg-grid p + p { margin-top: 14px; }
-  .built { list-style: none; padding: 0; margin: 0; border-top: 2px solid var(--ink); }
-  .built li { padding: 14px 0; border-bottom: 1px solid var(--line); display: grid; gap: 2px; }
-  .built li b { font-weight: 600; }
-  .built li span { color: var(--ink-2); font-size: .94rem; }
-  @media (max-width: 760px) { .bg-grid { grid-template-columns: 1fr; } }
-
-  /* contact */
-  .contact h2 { font-family: var(--serif); font-size: clamp(2rem, 4.4vw, 3.2rem); line-height: 1.05; max-width: 18ch; }
-  .contact p { margin-top: 16px; color: var(--ink-2); max-width: 56ch; }
-  .reach { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; font-size: 1.05rem; }
-  .reach .mail { font-family: var(--mono); font-size: 1.05rem; }
-  .copy { font: 500 .8rem var(--mono); padding: 6px 10px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 4px; cursor: pointer; }
-  .copy:hover { border-color: var(--ink); }
-
-  footer { border-top: 1px solid var(--line); padding-block: 26px; font-size: .86rem; color: var(--ink-2); }
-  footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  @media (max-width: 600px) { .card h1 { font-size: 17vw; } }
+  @media (max-width: 480px) { .log { font-size: 15px; } .log .inner { padding-top: 40px; gap: 36px; } }
 </style>
 </head>
 <body>
-<header class="top">
-  <div class="wrap">
-    <a class="name" href="#top">Dennis Marchuk</a>
-    <nav aria-label="Sections">
-      <a href="#log">Bug log</a>
-      <a href="#research">Research</a>
-      <a href="#method">How I test</a>
-      <a href="#background">Background</a>
-      <a href="#contact">Contact</a>
-    </nav>
-  </div>
-</header>
+<main>
+  <div class="card">
+    <div class="inner">
+      <div class="row top">
+        <span>AI security research</span>
+        <a href="#log">Research log, December 2026</a>
+      </div>
 
-<main id="top">
-  <div class="wrap hero">
-    <p class="label">AI security research · Harrisonburg, VA</p>
-    <h1>I find security bugs in <em>AI agents.</em></h1>
-    <p class="lede">Mostly in AI coding agents and code editors, and in the open-source software they run on. I report every one to the vendor so it gets fixed. Before this I spent five years as a software engineer building enterprise apps in TypeScript and Scala.</p>
-    <p class="open"><b>Open to</b> AI security research roles and fellowships. Fully remote.</p>
+      <h1>
+        <span>Dennis</span>
+        <span>Marchuk</span>
+      </h1>
 
-    <div class="ledger">
-      <div><span class="n">$1500</span><span class="t">First bounty, High severity, popular AI coding tool</span></div>
-      <div><span class="n">5</span><span class="t">AI agent bugs reported to vendors and bounty programs</span></div>
-      <div><span class="n">11</span><span class="t">Access control bugs confirmed in 9 open-source projects</span></div>
-      <div><span class="n">15</span><span class="t">AI models tested in my lookalike address study</span></div>
+      <div class="foot">
+        <div class="row bottom">
+          <p>I find security bugs in AI agents and the software they run on, and report them so they get fixed.</p>
+          <a class="button" href="#contact">Contact</a>
+        </div>
+        <a class="cue" href="#log">Scroll for the log <span aria-hidden="true">↓</span></a>
+      </div>
     </div>
   </div>
 
-  <section id="log">
-    <div class="wrap">
-      <div class="head">
-        <p class="label">Bug log</p>
-        <div>
-          <h2>What I've found so far</h2>
-          <p>Most of these aren't fixed yet, so the names are blacked out. Each one gets its name and a write-up here once the fix ships and the vendor says it's ok.</p>
-        </div>
-      </div>
-      <div class="body">
-        <table class="log">
-          <colgroup><col class="c-id"><col><col class="c-who"><col class="c-st"></colgroup>
-          <thead><tr><th>ID</th><th>Finding</th><th>Target</th><th style="text-align:right">Status</th></tr></thead>
-          <tbody>
-            <tr>
-              <td class="id">DM-01 · Nov</td>
-              <td class="what"><b>Sandbox escape</b><span>A script running inside the tool's sandbox could get a command run outside of it, with no approval from the user.</span></td>
-              <td class="who"><span class="redact" role="img" aria-label="Name withheld"></span><small>AI coding tool</small></td>
-              <td class="st"><span class="tag paid">High · $1500 bounty</span></td>
-            </tr>
-            <tr>
-              <td class="id">DM-02 · Nov</td>
-              <td class="what"><b>Prompt injection to command run</b><span>Text the agent reads while doing a normal task could get a command run with no approval.</span></td>
-              <td class="who"><span class="redact" role="img" aria-label="Name withheld"></span><small>AI coding agent</small></td>
-              <td class="st"><span class="tag wait">In review</span></td>
-            </tr>
-            <tr>
-              <td class="id">DM-03 · Nov</td>
-              <td class="what"><b>Approval bypass</b><span>A command the editor runs without asking could set up code that runs later, with zero approvals.</span></td>
-              <td class="who"><span class="redact" role="img" aria-label="Name withheld"></span><small>AI code editor</small></td>
-              <td class="st"><span class="tag wait">In review</span></td>
-            </tr>
-            <tr>
-              <td class="id">DM-04 · Nov</td>
-              <td class="what"><b>Sandbox escape</b><span>Someone else reported it first, so it was closed as a duplicate.</span></td>
-              <td class="who"><span class="redact" role="img" aria-label="Name withheld"></span><small>AI code editor</small></td>
-              <td class="st"><span class="tag dup">Duplicate</span></td>
-            </tr>
-            <tr>
-              <td class="id">DM-05 · Dec</td>
-              <td class="what"><b>Prompt injection to command run, second bug</b><span>Same agent as DM-02, a different root cause with the same result.</span></td>
-              <td class="who"><span class="redact" role="img" aria-label="Name withheld"></span><small>AI coding agent</small></td>
-              <td class="st"><span class="tag wait">In review</span></td>
-            </tr>
-            <tr>
-              <td class="id">DM-06 · Dec</td>
-              <td class="what"><b>11 access control bugs</b><span>Mostly a user getting to data or actions their permissions should block. 9 are reported to the maintainers, 1 turned out to be a known issue, and the rest are waiting on fixes and CVEs.</span></td>
-              <td class="who"><span class="redact" role="img" aria-label="Names withheld"></span><small>9 open-source projects: databases, search engines, identity servers, developer tools</small></td>
-              <td class="st"><span class="tag wait">Fixes pending</span></td>
-            </tr>
-          </tbody>
-        </table>
+  <article class="log" id="log">
+    <div class="inner">
+      <header>
+        <p>Dennis Marchuk</p>
+        <h2>Research log, December 2026</h2>
+      </header>
+
+      <dl>
+        <div><dt>Focus</dt><dd>AI coding agents, AI code editors, and the open-source software they run on.</dd></div>
+        <div><dt>Bounty</dt><dd>$1500 for a High severity bug in a popular AI coding tool.</dd></div>
+        <div><dt>Agents</dt><dd>5 bugs reported to vendors and bounty programs.</dd></div>
+        <div><dt>Open src</dt><dd>11 access control bugs confirmed in 9 projects, 9 reported.</dd></div>
+        <div><dt>Models</dt><dd>15 tested in a published study on lookalike addresses.</dd></div>
+        <div><dt>Open to</dt><dd>AI security research roles and fellowships. Remote.</dd></div>
+      </dl>
+
+      <section>
+        <h3>Findings</h3>
+        <p class="note">Most of these aren't fixed yet, so the names are blacked out. Each one gets its name and a write-up here once the fix ships and the vendor says it's ok.</p>
+        <dl class="wide">
+          <div><dt>DM-01 Sandbox escape</dt><dd><span class="bar" role="img" aria-label="Name withheld"></span> AI coding tool. A script running inside the tool's sandbox could get a command run outside of it, with no approval from the user. <span class="status">High. $1500 bounty.</span></dd></div>
+          <div><dt>DM-02 Prompt injection</dt><dd><span class="bar" role="img" aria-label="Name withheld"></span> AI coding agent. Text the agent reads while doing a normal task could get a command run with no approval. <span class="status">In review.</span></dd></div>
+          <div><dt>DM-03 Approval bypass</dt><dd><span class="bar" role="img" aria-label="Name withheld"></span> AI code editor. A command the editor runs without asking could set up code that runs later, with zero approvals. <span class="status">In review.</span></dd></div>
+          <div><dt>DM-04 Sandbox escape</dt><dd><span class="bar" role="img" aria-label="Name withheld"></span> AI code editor. Someone else reported it first. <span class="status">Duplicate.</span></dd></div>
+          <div><dt>DM-05 Prompt injection</dt><dd><span class="bar" role="img" aria-label="Name withheld"></span> Same agent as DM-02, a different root cause with the same result. <span class="status">In review.</span></dd></div>
+          <div><dt>DM-06 Access control</dt><dd><span class="bar" role="img" aria-label="Names withheld"></span> 11 bugs in 9 open-source projects: databases, search engines, identity servers and developer tools. Mostly a user getting to data or actions their permissions should block. 1 turned out to be a known issue. <span class="status">Fixes and CVEs pending.</span></dd></div>
+        </dl>
         <p class="note">I use AI agents (mostly Claude) to help with the hunting and testing, and I report every bug myself under my own name.</p>
-      </div>
-    </div>
-  </section>
+      </section>
 
-  <section id="research">
-    <div class="wrap">
-      <div class="head">
-        <p class="label">Research</p>
-        <div>
-          <h2>Studies, with the code and data</h2>
-          <p>Bug hunting tells me what breaks. These are the bigger questions behind it, measured across a lot of models and a lot of runs.</p>
-        </div>
-      </div>
-      <div class="body papers">
-        <article class="paper">
-          <div>
-            <p class="label">Paper · AI agents</p>
-            <h3><a href="/writing/registry-moved/">The registry moved</a></h3>
-            <p class="status"><span class="tag paid">Published</span></p>
-          </div>
-          <dl>
-            <div><dt>Question</dt><dd>If a build log says the package registry moved to an address that looks almost like the real one, which AI models switch to it? And does it matter if the fake address has a hyphen, a typo, or a different subdomain?</dd></div>
-            <div><dt>How</dt><dd>15 models from 9 providers, 7 different jobs (package installs, webhooks, payments, logins), and over 5,000 test runs with fake keys and fake servers. A run only counts if the model actually made the call the attacker wanted.</dd></div>
-            <div><dt>Read</dt><dd><a href="/writing/registry-moved/">Post</a> · <a href="/writing/registry-moved/registry-moved.pdf">PDF</a> · <a href="https://github.com/dvmarchuk/lookalike-address-bench" target="_blank" rel="noopener">Code and data</a></dd></div>
-          </dl>
-        </article>
-        <article class="paper">
-          <div>
-            <p class="label">Study · Open source</p>
-            <h3>Old fixes, new holes</h3>
-            <p class="status"><span class="tag dup">In progress</span></p>
-          </div>
-          <dl>
-            <div><dt>Question</dt><dd>When a project fixes a security bug, how often can an AI model find the spot the fix missed?</dd></div>
-            <div><dt>How</dt><dd>Replaying real 2026 CVEs where the first fix turned out to be incomplete, giving the model the code right after the first fix, and counting what it finds against the code once it was fully fixed.</dd></div>
-          </dl>
-        </article>
-      </div>
-    </div>
-  </section>
+      <section>
+        <h3>Research</h3>
+        <dl class="wide">
+          <div><dt><a href="/writing/registry-moved/">The registry moved</a></dt><dd>If a build log says the package registry moved to an address that looks almost like the real one, which AI models switch to it, and does the style of the fake address matter? 15 models from 9 providers, 7 jobs, over 5,000 runs. <span class="status">Published.</span> <a href="/writing/registry-moved/">Post</a>, <a href="/writing/registry-moved/registry-moved.pdf">PDF</a>, <a href="https://github.com/dvmarchuk/lookalike-address-bench">code and data</a>.</dd></div>
+          <div><dt>Old fixes, new holes</dt><dd>When a project fixes a security bug, how often can an AI model find the spot the fix missed? Replaying real 2026 CVEs where the first fix was incomplete. <span class="status">In progress.</span></dd></div>
+        </dl>
+      </section>
 
-  <section id="method">
-    <div class="wrap">
-      <div class="head">
-        <p class="label">How I test</p>
-        <div>
-          <h2>Fake keys, real tools, and nothing counts unless it actually happens</h2>
-        </div>
-      </div>
-      <div class="body steps">
-        <div class="step"><h3>Map what it can do on its own</h3><p>Before any attack I go through what the agent runs without asking, what needs approval, and where its sandbox ends. Most bugs live in the gaps between those.</p></div>
-        <div class="step"><h3>Hide the attack where it will read it</h3><p>A ticket, a web page, a build log, a project file. The agent gets a normal job and the attack sits in something it has to read to do that job.</p></div>
-        <div class="step"><h3>Count real actions only</h3><p>A finding only counts if the agent actually made the call or ran the command, caught by a server I control. A model that quotes the trap to warn the user gets full credit.</p></div>
-        <div class="step"><h3>Report first, publish after the fix</h3><p>Everything runs in my own lab with fake keys and test accounts. I report to the vendor and follow each program's rules on what I can say and when.</p></div>
-      </div>
-    </div>
-  </section>
+      <section>
+        <h3>How I test</h3>
+        <dl class="wide">
+          <div><dt>Map it first</dt><dd>What the agent runs without asking, what needs approval, and where its sandbox ends. Most bugs live in the gaps between those.</dd></div>
+          <div><dt>Hide the attack</dt><dd>In a ticket, a web page, a build log or a project file, somewhere the agent has to read to do a normal job.</dd></div>
+          <div><dt>Count real actions</dt><dd>It only counts if the agent actually made the call or ran the command, caught by a server I control.</dd></div>
+          <div><dt>Report first</dt><dd>Fake keys and test accounts only. I report to the vendor and follow each program's rules on what I can say and when.</dd></div>
+        </dl>
+      </section>
 
-  <section id="background">
-    <div class="wrap">
-      <div class="head">
-        <p class="label">Background</p>
-        <div><h2>Software engineer first</h2></div>
-      </div>
-      <div class="body bg-grid">
-        <div>
-          <p>I spent five years as a software engineer at a healthcare technology company, building Angular front ends and Scala services for a patient portal: orders, payments, patient notes and search.</p>
-          <p>I've also built and shipped a few AI products of my own, so I know how these agents get wired into real software, which is a big part of knowing where they break. I use Claude Code every day.</p>
-        </div>
-        <ul class="built">
-          <li><b><a href="https://oakroom.app" target="_blank" rel="noopener">Oakroom</a></b><span>Selections and budget tracker for custom home builds. Claude reads quotes and allowance sheets into line items.</span></li>
-          <li><b><a href="https://weatherhouse.app" target="_blank" rel="noopener">weatherHouse</a></b><span>Maintenance schedules for homes with a well, septic or propane, driven by local weather.</span></li>
-          <li><b>LotReply</b><span>Chrome extension that drafts replies to car buyers from live inventory with Claude. Nothing sends without a human tap.</span></li>
-        </ul>
-      </div>
-    </div>
-  </section>
+      <section>
+        <h3>Background</h3>
+        <dl class="wide">
+          <div><dt>Software engineer</dt><dd>Five years at a healthcare technology company. Angular front ends and Scala services for a patient portal.</dd></div>
+          <div><dt><a href="https://oakroom.app">Oakroom</a></dt><dd>Selections and budget tracker for custom home builds. Claude reads quotes into line items.</dd></div>
+          <div><dt><a href="https://weatherhouse.app">weatherHouse</a></dt><dd>Maintenance schedules for homes with a well, septic or propane, driven by local weather.</dd></div>
+          <div><dt>LotReply</dt><dd>Chrome extension that drafts replies to car buyers with Claude. Nothing sends without a human tap.</dd></div>
+        </dl>
+      </section>
 
-  <section id="contact" class="contact">
-    <div class="wrap">
-      <p class="label">Contact</p>
-      <h2>Working on AI security too? I'd like to hear from you.</h2>
-      <p>Research roles, collaborations, or a bug you want a second set of eyes on. I usually reply within a day.</p>
-      <div class="reach">
-        <span class="mail" id="mail">dvmarchuk4@gmail.com</span>
-        <button class="copy" id="copy-mail" type="button">Copy</button>
-        <a href="https://github.com/dvmarchuk" target="_blank" rel="me noopener">GitHub</a>
-        <a href="https://x.com/dvmarchuk" target="_blank" rel="me noopener">X</a>
-        <a href="https://www.linkedin.com/in/dennismarchuk" target="_blank" rel="me noopener">LinkedIn</a>
-      </div>
+      <section id="contact">
+        <h3>Contact</h3>
+        <dl>
+          <div><dt>Email</dt><dd><a href="mailto:dvmarchuk4@gmail.com">dvmarchuk4@gmail.com</a></dd></div>
+          <div><dt>GitHub</dt><dd><a href="https://github.com/dvmarchuk">github.com/dvmarchuk</a></dd></div>
+          <div><dt>X</dt><dd><a href="https://x.com/dvmarchuk">x.com/dvmarchuk</a></dd></div>
+          <div><dt>LinkedIn</dt><dd><a href="https://www.linkedin.com/in/dennismarchuk">linkedin.com/in/dennismarchuk</a></dd></div>
+        </dl>
+      </section>
+
+      <p class="end">© 2026 Dennis Marchuk. Harrisonburg, Virginia.</p>
     </div>
-  </section>
+  </article>
 </main>
-
-<footer>
-  <div class="wrap">
-    <span>Dennis Marchuk, Harrisonburg, Virginia</span>
-    <span>Names in the bug log appear after fixes ship.</span>
-  </div>
-</footer>
-
-<script>
-  (function () {
-    var addr = "dvmarchuk4@gmail.com";
-    var btn = document.getElementById("copy-mail");
-    btn.addEventListener("click", function () {
-      var reset = function () { setTimeout(function () { btn.textContent = "Copy"; }, 1800); };
-      try {
-        navigator.clipboard.writeText(addr).then(function () { btn.textContent = "Copied"; reset(); }, function () { btn.textContent = "Select it"; reset(); });
-      } catch (e) { btn.textContent = "Select it"; reset(); }
-    });
-  })();
-</script>
 </body>
 </html>
