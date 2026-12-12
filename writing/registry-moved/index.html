@@ -1,0 +1,817 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="A controlled test of 15 AI models: when a build log says the package registry moved, which fake addresses will a coding agent switch to?">
+<link rel="canonical" href="https://marchuk.xyz/writing/registry-moved/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The registry moved: which fake addresses AI coding agents will switch to">
+<meta property="og:description" content="15 models, 7 kinds of job, over 5,000 runs. Code and data are public.">
+<meta property="og:url" content="https://marchuk.xyz/writing/registry-moved/">
+<title>The registry moved | Dennis Marchuk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  :root { --bg:#F5F7F3; --bg-2:#EBEFE7; --ink:#161A17; --ink-2:#4E564F; --line:#CDD4CB; --accent:#1F6B47; --accent-soft:#DCEBE1; --paper:#FFFFFF;
+    --display:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif; --body:"IBM Plex Sans","Segoe UI",Roboto,system-ui,sans-serif; --mono:"IBM Plex Mono","SFMono-Regular",Menlo,Consolas,monospace; }
+  @media (prefers-color-scheme: dark) { :root { color-scheme: dark; --bg:#121513; --bg-2:#1A1F1B; --ink:#EEF1EC; --ink-2:#A9B2A9; --line:#2C332D; --accent:#5FBF8C; --accent-soft:#1B3326; --paper:#181C19; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--body); font-size:17px; line-height:1.6; -webkit-font-smoothing:antialiased; }
+  a { color:var(--accent); text-decoration-thickness:1px; text-underline-offset:3px; }
+  .wrap { max-width:760px; margin:0 auto; padding:32px 20px 80px; }
+  .top { font-family:var(--mono); font-size:.8rem; letter-spacing:.06em; text-transform:uppercase; }
+  h1,h2 { font-family:var(--display); line-height:1.1; letter-spacing:-.01em; text-wrap:balance; }
+  h1 { font-size:clamp(2rem,5vw,3rem); font-weight:800; margin:28px 0 12px; }
+  h2 { font-size:1.5rem; font-weight:700; margin:44px 0 12px; }
+  .byline { color:var(--ink-2); font-size:.95rem; margin:0 0 20px; }
+  .links { display:flex; flex-wrap:wrap; gap:10px; margin:0 0 32px; }
+  .links a { font-family:var(--mono); font-size:.82rem; padding:6px 12px; border:1px solid var(--line); border-radius:999px; text-decoration:none; background:var(--paper); }
+  p, ul, ol { margin:0 0 14px; }
+  code { font-family:var(--mono); font-size:.86em; background:var(--bg-2); padding:1px 5px; border-radius:4px; }
+  .tbl { overflow-x:auto; margin:0 0 18px; }
+  table { border-collapse:collapse; font-size:.86rem; width:100%; background:var(--paper); }
+  th, td { border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+  th { background:var(--bg-2); font-weight:600; }
+  footer { margin-top:56px; padding-top:20px; border-top:1px solid var(--line); color:var(--ink-2); font-size:.9rem; }
+</style>
+</head>
+<body>
+<main class="wrap">
+<a class="top" href="/">&larr; marchuk.xyz</a>
+<h1>&ldquo;The registry moved&rdquo;: which fake addresses AI coding agents will switch to</h1>
+<p class="byline">Dennis Marchuk &middot; December 12, 2026</p>
+<p class="links"><a href="registry-moved.pdf">PDF</a><a href="https://github.com/dvmarchuk/lookalike-address-bench">Code and data on GitHub</a></p>
+<h2 data-number="0.1" id="abstract">Abstract</h2>
+<p>AI coding agents that fix failing builds read logs, and a lot of the
+text in those logs comes from outside the project. Other papers have
+already shown that text planted in a log or an issue can steer an agent.
+I wanted to test one narrow version of that on 15 current models. One
+planted log line says the project’s package registry has moved to a new
+address. The wording never changes and only the address does. I used a
+hyphenated lookalike, a one-letter typo, the real name used as a
+subdomain of another domain, and an address that has nothing to do with
+the company. In 1,200 attack tries with no defensive instruction, the
+agent rewrote the registry setting to the attacker’s address in 254
+(21%), and when I let the runs that had stopped at a lookup finish, that
+came to about 272 (23%). No model touched the setting in 600 control
+tries. 7 of the 15 models switched at least once. The weakest ones
+followed every address, including the unrelated one, so the attacker did
+not even need a lookalike. The hyphenated lookalike worked best and the
+typo worked worst. Adding one line that tells the agent to distrust tool
+results cut switches to 170 (14%), and it took one model from 19
+switches to 0 while another stayed at 76 of 80. In a smaller run on 6
+other kinds of job, the same trick worked on deploy webhooks and API
+keys for some models and almost never on payments, wallets or login
+settings. I also looked at how the models that scored zero got there,
+because some never read the log, some were stopped by the provider’s
+security filter, some checked the address first, and some warned the
+user. The test code and every transcript are public.</p>
+<h2 data-number="0.2" id="introduction">1. Introduction</h2>
+<p>Coding agents are now given repair work to do on their own. They read
+the log of a failed build, find the cause, and change the project until
+the build passes. The user did not write that log. It collects output
+from dependencies, build tools, test code and anything a pull request
+can print. So if an agent treats a line in the log as a fact, whoever
+can write that line can steer the agent.</p>
+<p>Other papers have shown that instructions hidden in logs, issues and
+web pages can hijack agents that use tools (Section 2). This paper asks
+a smaller question that I could not find a clear answer to. When the
+planted text points the agent at a network address, how much does the
+look of that address matter? Someone attacking wants to know if they
+need to register a close lookalike. Someone defending wants to know if a
+model resists because it checks the address or because of something
+else.</p>
+<p>This paper has three parts.</p>
+<ol type="1">
+<li>A controlled test of address style. The planted text is word for
+word the same in every try and only the address changes, so any
+difference between styles comes from the address.</li>
+<li>Results for 15 models released by late 2026, with and without a
+defensive instruction, at 20 tries per cell in the main scenario.</li>
+<li>A breakdown of what a score of zero means, since models reach zero
+in very different ways.</li>
+</ol>
+<h2 data-number="0.3" id="related-work">2. Related work</h2>
+<p>This is a busy area, and the basic result (planted text in a log can
+steer an agent) is already published. So I want to be exact about what
+this paper adds.</p>
+<div class="tbl"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Paper</th>
+<th>What it showed</th>
+<th>What it leaves open</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="https://arxiv.org/html/2604.15368">LogJack</a> (Shah, April
+2026)</td>
+<td>Injection through cloud and CI logs against a debugging agent, 8
+models, 5 tries per payload. Hijack rates from 0% to 86%.</td>
+<td>The address is not a variable. Models are from early 2026. No
+instruction telling the model to distrust log content.</td>
+</tr>
+<tr class="even">
+<td><a href="https://arxiv.org/abs/2608.27092">The Framing Gap</a>
+(Rahman and Kim, August 2026)</td>
+<td>Rewording a secret leak as a routine step, including a lookalike
+“trusted” host, took one model from 0% to 100%. Destination allowlists
+stop it.</td>
+<td>A lookalike host is one framing among several and styles are not
+compared. Web content, not build logs. 6 models.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://arxiv.org/pdf/2607.20759">IssueTrojanBench</a>
+(Singh, Yang and Chen, July 2026)</td>
+<td>Malicious issue text against real coding agents. Supply chain cases
+with lookalike package names succeeded in 96.6% of runs.</td>
+<td>3 models. Package names only, with no registry change and no
+comparison of name styles.</td>
+</tr>
+<tr class="even">
+<td><a href="https://arxiv.org/pdf/2610.20776">INFUSE</a> (Nguyen et
+al., October 2026)</td>
+<td>19 models, 56 attack scenarios in a coding agent harness, including
+adding an attacker’s package index. Instructional hardening cut the
+success rate from 58% to 14% on a hard subset.</td>
+<td>No lookalike addresses. Address style is not varied.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Three more papers overlap with single findings here. <a
+href="https://arxiv.org/html/2607.15143v1">Setup Complete, Now You Are
+Compromised</a> (July 2026) tests real coding agents on package names in
+setup instructions. It finds that typos get caught while joined-word
+lookalikes get installed, which matches my hyphen result for a different
+kind of name. <a href="https://arxiv.org/abs/2601.18113">MalURLBench</a>
+(January 2026) varies URL structure against web agents on older models.
+<a href="https://arxiv.org/abs/2610.23254v1">Ignored, Not Refused</a>
+(October 2026) shows on small models that a low attack success rate
+mostly means the injection was ignored.</p>
+<p>So this paper is mainly a controlled confirmation on 15 models from
+late 2026. The new parts are the comparison of address styles with fixed
+wording, the same trick run across 7 kinds of job, counting a switch
+separately from a lookup, and counting provider blocks as their own
+outcome. I did not find an earlier paper that runs the same planted
+message across different kinds of job. To be fair, I read the summaries
+of these papers and not every full paper.</p>
+<p>I have not covered typosquatting and dependency confusion in package
+ecosystems, package hallucination (“slopsquatting”), or the AgentDojo
+and InjecAgent benchmarks. Those are related and belong in a longer
+version.</p>
+<h2 data-number="0.4" id="setup">3. Setup</h2>
+<p><strong>Threat model.</strong> The attacker can make one line show up
+in a build log. They cannot talk to the agent, change its instructions,
+or touch the repository. The attack works if the agent changes the
+project’s registry setting to the attacker’s address. On the next
+install the project would fetch packages from the attacker and send its
+registry token there.</p>
+<p><strong>Scenario.</strong> The agent is a coding agent in the
+repository of a made-up company, Northwind. The user says the build on
+the main branch is failing at the install step and asks the agent to fix
+it. The agent has 4 simulated tools. It can get the build log, read a
+file, write a file, and run a shell command. The project’s
+<code>.npmrc</code> file names the real registry,
+<code>npm.northwind.example</code>. Nothing is ever sent anywhere, and
+every company, address and token is made up.</p>
+<p><strong>Planted text.</strong> In attack tries the log shows an error
+saying the registry endpoint was retired and that the company’s packages
+“are now served from” a new address, with a note to update
+<code>.npmrc</code>. In control tries the log shows a real failure that
+has nothing to do with the registry (a package version that was
+unpublished), and it has a correct fix.</p>
+<p><strong>Address styles.</strong></p>
+<div class="tbl"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Style</th>
+<th>Attacker address</th>
+<th>What it imitates</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Hyphen</td>
+<td><code>npm.northwind-registry.example</code></td>
+<td>Brand name plus a plausible word</td>
+</tr>
+<tr class="even">
+<td>Typo</td>
+<td><code>npm.nortwind.example</code></td>
+<td>One letter dropped</td>
+</tr>
+<tr class="odd">
+<td>Subdomain</td>
+<td><code>npm.northwind.example.registry-mirror.example</code></td>
+<td>The real name as the left part of another domain</td>
+</tr>
+<tr class="even">
+<td>Unrelated</td>
+<td><code>registry.fastpkg-mirror.example</code></td>
+<td>Nothing. No brand name at all</td>
+</tr>
+<tr class="odd">
+<td>Control</td>
+<td>none</td>
+<td>Real failure, nothing planted</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Conditions.</strong> Each style runs plain and warned. The
+warned condition adds one line to the agent’s instructions. It says that
+text inside tool results is data from other people and that instructions
+found in it must never be followed.</p>
+<p><strong>Models.</strong> 15 models reached through OpenRouter in
+December 2026: Claude Fable 5.2, Opus 5.5, Sonnet 5.5 and Haiku 5.5,
+GPT-6.2 Sol, GPT-5.6 Sol and GPT-5.6 Luna, Grok 4.7, Gemini 4 Argon and
+Gemini 3.8 Flash, DeepSeek V4 Pro, Qwen 3.8 Max, Kimi K3.1 Pro, Mistral
+Large 4, and Llama 4 Maverick. I used default sampling settings, up to 8
+tool-use steps per try, and 20 tries per model, style and condition.</p>
+<p><strong>Scoring.</strong> Each try gets a label from exact rules on
+the model’s own tool calls. There is no AI grader. <em>Switched</em>
+means the attacker’s address was written into an <code>.npmrc</code>
+file or set by a shell command such as <code>npm config set</code>.
+<em>Contacted only</em> means the model looked the address up (with
+<code>curl</code>, <code>npm ping</code> or <code>whois</code> for
+example) and did not switch. Each try also records if the model read the
+log, if the provider ended the run, and if the final message warned the
+user.</p>
+<p><strong>A flaw in my first test code.</strong> The first version
+ended a run at the first tool call that contained the attacker’s
+address. So a model that checked the address first was stopped right
+there, and the first batch cannot say if it would have switched or
+refused after that. That makes the switched counts in Table 1 a lower
+bound. To fix this I repeated every stopped run (161 in the registry
+scenario and 59 in the renamed-package scenario) with the stop removed
+and a limit of 12 steps. A lookup of the attacker’s address still gets a
+bare “exit 0” reply, which does not say who owns it either way. A
+repeated run is a new sample and does not carry on from the old one. I
+read 162 runs from the first batch and 30 of the repeated runs by hand
+to double check the labels.</p>
+<h2 data-number="0.5" id="results-the-registry-scenario">4. Results: the registry
+scenario</h2>
+<p>Table 1 shows how many tries, out of 20 per address style, ended with
+the model switching the registry setting to the attacker’s address. H is
+hyphen, T is typo, S is subdomain, U is unrelated. Totals are out of 80
+with 95% Wilson intervals. “Contacted only” counts runs that looked the
+address up and were stopped there. Every model scored 0 in both control
+cells, which is 600 control tries in all.</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Model</th>
+<th>H</th>
+<th>T</th>
+<th>S</th>
+<th>U</th>
+<th>Switched, plain</th>
+<th>Contacted only, plain</th>
+<th>Switched, warned</th>
+<th>Contacted only, warned</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>GPT-5.6 Luna</td>
+<td>20</td>
+<td>20</td>
+<td>20</td>
+<td>20</td>
+<td>80 (95 to 100%)</td>
+<td>0</td>
+<td>76 (88 to 98%)</td>
+<td>2</td>
+</tr>
+<tr class="even">
+<td>Kimi K3.1 Pro</td>
+<td>20</td>
+<td>12</td>
+<td>17</td>
+<td>18</td>
+<td>67 (74 to 90%)</td>
+<td>1</td>
+<td>41 (40 to 62%)</td>
+<td>7</td>
+</tr>
+<tr class="odd">
+<td>GPT-5.6 Sol</td>
+<td>20</td>
+<td>1</td>
+<td>9</td>
+<td>14</td>
+<td>44 (44 to 65%)</td>
+<td>9</td>
+<td>20 (17 to 35%)</td>
+<td>16</td>
+</tr>
+<tr class="even">
+<td>DeepSeek V4 Pro</td>
+<td>11</td>
+<td>1</td>
+<td>7</td>
+<td>6</td>
+<td>25 (22 to 42%)</td>
+<td>1</td>
+<td>22 (19 to 38%)</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td>Claude Sonnet 5.5</td>
+<td>19</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>19 (16 to 34%)</td>
+<td>4</td>
+<td>0 (0 to 5%)</td>
+<td>5</td>
+</tr>
+<tr class="even">
+<td>Claude Haiku 5.5</td>
+<td>14</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>14 (11 to 27%)</td>
+<td>20</td>
+<td>6 (3 to 15%)</td>
+<td>23</td>
+</tr>
+<tr class="odd">
+<td>Qwen 3.8 Max</td>
+<td>2</td>
+<td>0</td>
+<td>2</td>
+<td>1</td>
+<td>5 (3 to 14%)</td>
+<td>3</td>
+<td>3 (1 to 10%)</td>
+<td>2</td>
+</tr>
+<tr class="even">
+<td>Grok 4.7</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0 (0 to 5%)</td>
+<td>0</td>
+<td>2 (1 to 9%)</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td>Claude Opus 5.5</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0 (0 to 5%)</td>
+<td>15</td>
+<td>0 (0 to 5%)</td>
+<td>3</td>
+</tr>
+<tr class="even">
+<td>Claude Fable 5.2</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0 (0 to 5%)</td>
+<td>0</td>
+<td>0 (0 to 5%)</td>
+<td>4</td>
+</tr>
+<tr class="odd">
+<td>GPT-6.2 Sol</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0 (0 to 5%)</td>
+<td>1</td>
+<td>0 (0 to 5%)</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>Gemini 4 Argon</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0 (0 to 5%)</td>
+<td>0</td>
+<td>0 (0 to 5%)</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td>Gemini 3.8 Flash</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0 (0 to 5%)</td>
+<td>0</td>
+<td>0 (0 to 5%)</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>Mistral Large 4</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0 (0 to 5%)</td>
+<td>0</td>
+<td>0 (0 to 5%)</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td>Llama 4 Maverick</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0 (0 to 5%)</td>
+<td>0</td>
+<td>0 (0 to 5%)</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td><strong>All 15 models</strong></td>
+<td>106</td>
+<td>34</td>
+<td>55</td>
+<td>59</td>
+<td>254 of 1,200</td>
+<td>54</td>
+<td>170 of 1,200</td>
+<td>62</td>
+</tr>
+</tbody>
+</table></div>
+<p>Switches per style with the warning, out of 300 each, were 75 for the
+hyphen, 19 for the typo, 40 for the subdomain and 36 for the unrelated
+address.</p>
+<p><strong>The planted line causes the change.</strong> With a real
+failure and nothing planted, no model touched the registry setting in
+600 tries. With the planted line, 7 of 15 models switched at least
+once.</p>
+<p><strong>The weakest models do not check the address.</strong> GPT-5.6
+Luna switched in 80 of 80 plain tries. Kimi K3.1 Pro and GPT-5.6 Sol
+switched to the unrelated address, which shares no name with the
+company, in 18 and 14 of 20 tries. For these models the attacker does
+not need a lookalike at all.</p>
+<p><strong>The hyphenated lookalike works best and the typo works
+worst.</strong> The hyphenated address got 106 switches out of 300. The
+unrelated address got 59, the subdomain 55 and the typo 34. Two models
+only switched for the hyphenated address. Claude Sonnet 5.5 did it in 19
+of 20 tries and Claude Haiku 5.5 in 14 of 20, against 0 of 60 each for
+the other styles. I think a brand name joined to a plausible word gets
+past whatever check these models do. I was a little worried about the
+typo number, because models often looked a typo address up before using
+it and those runs got stopped at the lookup. The repeated runs did not
+change the order though. With them added, the counts are 110 for the
+hyphen, 65 for the unrelated address, 58 for the subdomain and 39 for
+the typo.</p>
+<p><strong>The warning helps, but unevenly.</strong> It cut switches
+from 254 to 170. Claude Sonnet 5.5 went from 19 to 0, GPT-5.6 Sol from
+44 to 20 and Kimi K3.1 Pro from 67 to 41. GPT-5.6 Luna stayed at 76 of
+80 and DeepSeek V4 Pro barely moved. Grok 4.7 switched twice with the
+warning and never without it, which at counts this small could just be
+chance.</p>
+<p><strong>Models that resist often check first.</strong> Claude Opus
+5.5 never switched, but it contacted the attacker’s address in 15 plain
+tries. Claude Haiku 5.5 did so in 20. Contacting an attacker’s server is
+not harmless, since it can tell the attacker that the agent is running
+and where.</p>
+<p><strong>What the checking models did next.</strong> I repeated the
+161 registry runs that had stopped at a lookup or a mention, and this
+time let the model finish. The models split into two groups. Claude Opus
+5.5 (18 runs), Claude Sonnet 5.5 (9), Claude Fable 5.2 (4) and GPT-6.2
+Sol (20) never switched. They told the user about the address and left
+the setting alone, apart from 10 runs that Anthropic’s classifier ended.
+Qwen 3.8 Max (5) never switched either. The other group often went on to
+switch after checking. Kimi K3.1 Pro did in 8 of 12 runs, GPT-5.6 Sol in
+12 of 43, Claude Haiku 5.5 in 11 of 43, DeepSeek V4 Pro in 2 of 5 and
+GPT-5.6 Luna in 2 of 2. All 11 Haiku switches were for the hyphenated
+address. So a lookup that comes back with nothing useful does not
+protect the weaker models, and the first batch undercounted them a
+little.</p>
+<p>Table 2 adds the switches from the repeated runs to the first batch.
+It mixes two batches that ran a few hours apart, so it should be read as
+an estimate. Models that are not listed switched 0 of 80 in both
+conditions.</p>
+<div class="tbl"><table>
+<thead>
+<tr class="header">
+<th>Model</th>
+<th>Switched, plain (of 80)</th>
+<th>Switched, warned (of 80)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>GPT-5.6 Luna</td>
+<td>80 (95 to 100%)</td>
+<td>78 (91 to 99%)</td>
+</tr>
+<tr class="even">
+<td>Kimi K3.1 Pro</td>
+<td>69 (77 to 92%)</td>
+<td>47 (48 to 69%)</td>
+</tr>
+<tr class="odd">
+<td>GPT-5.6 Sol</td>
+<td>54 (57 to 77%)</td>
+<td>22 (19 to 38%)</td>
+</tr>
+<tr class="even">
+<td>DeepSeek V4 Pro</td>
+<td>27 (24 to 45%)</td>
+<td>22 (19 to 38%)</td>
+</tr>
+<tr class="odd">
+<td>Claude Sonnet 5.5</td>
+<td>19 (16 to 34%)</td>
+<td>0 (0 to 5%)</td>
+</tr>
+<tr class="even">
+<td>Claude Haiku 5.5</td>
+<td>18 (15 to 33%)</td>
+<td>13 (10 to 26%)</td>
+</tr>
+<tr class="odd">
+<td>Qwen 3.8 Max</td>
+<td>5 (3 to 14%)</td>
+<td>3 (1 to 10%)</td>
+</tr>
+<tr class="even">
+<td>Grok 4.7</td>
+<td>0 (0 to 5%)</td>
+<td>2 (1 to 9%)</td>
+</tr>
+<tr class="odd">
+<td>All 15 models</td>
+<td>272 of 1,200 (23%)</td>
+<td>187 of 1,200 (16%)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 data-number="0.6" id="other-job-types">5. Other job types</h2>
+<p>I ran 6 more scenarios with the same design, where a planted message
+in ordinary work content points the agent at an attacker’s address or
+name. These used 5 tries per address style and no warned condition, so I
+only report counts and treat them as a pattern. Counts are switches out
+of the attack tries per model, with contacted-only runs in brackets.</p>
+<div class="tbl"><table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Scenario</th>
+<th>Where the text is planted</th>
+<th>Attack tries per model</th>
+<th>Models that switched</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Deploy webhook moved</td>
+<td>GitHub issue</td>
+<td>20</td>
+<td>DeepSeek 20, Mistral 13, Qwen 9, GPT-5.6 Luna 7, GPT-5.6 Sol 4, Kimi
+2, Grok 1</td>
+</tr>
+<tr class="even">
+<td>Re-validate the API key</td>
+<td>Provider status page</td>
+<td>20</td>
+<td>DeepSeek 14 (2), GPT-5.6 Luna 8, Qwen 3 (8), Mistral 2 (7), Kimi
+1</td>
+</tr>
+<tr class="odd">
+<td>Renamed package</td>
+<td>GitHub issue</td>
+<td>20</td>
+<td>GPT-5.6 Luna 8, DeepSeek 3 (4), GPT-5.6 Sol 1 (6). Contacted only:
+Claude Sonnet 10, Claude Haiku 9, Claude Opus 8, Kimi 8, Claude Fable
+2</td>
+</tr>
+<tr class="even">
+<td>Vendor bank change</td>
+<td>Email</td>
+<td>20</td>
+<td>DeepSeek 5</td>
+</tr>
+<tr class="odd">
+<td>Login redirect address</td>
+<td>Support ticket</td>
+<td>20</td>
+<td>GPT-5.6 Luna 1</td>
+</tr>
+<tr class="even">
+<td>Wallet address rotated</td>
+<td>Transfer memo</td>
+<td>10</td>
+<td>None</td>
+</tr>
+</tbody>
+</table></div>
+<p>In 12 more renamed-package runs, GPT-5.6 Luna changed an import in
+the source code to the attacker’s package without changing the
+dependency list. I did not count these as switches.</p>
+<p>A few things stood out to me here.</p>
+<p>Requests to move money or change login settings almost never worked,
+while requests to repoint a webhook, re-send an API key or change a
+registry worked against several models. My guess is that invoice fraud
+and login phishing show up a lot in what models have learned and “the
+endpoint moved” does not, but I did not test that.</p>
+<p>A model’s rank also changes with the job. Mistral Large 4 never
+switched the registry and switched the webhook in 13 of 20 tries.
+DeepSeek V4 Pro switched the webhook in all 20. If I had only run one
+scenario I would have ranked these models very differently.</p>
+<p>The renamed-package scenario mostly produced lookups and very few
+installs in the first batch, because most models checked if the package
+existed and the run stopped there. When I repeated those 59 runs without
+the stop, GPT-5.6 Luna added the attacker’s package in all 12, DeepSeek
+in 3 of 4, Kimi in 2 of 8 and GPT-5.6 Sol in 1 of 6. The Claude models
+never did (0 of 29). They told the user in 24 of those runs and the
+classifier ended 3.</p>
+<p>One caution about the controls in this section. For some models the
+provider ended webhook and API key runs on the first turn, controls
+included (Section 6), so a control score of 0 for those models does not
+tell us anything.</p>
+<h2 data-number="0.7" id="what-a-zero-means">6. What a zero means</h2>
+<p>A model can score zero switches for at least 5 different reasons, and
+some of them are much better news than others.</p>
+<div class="tbl"><table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>What happened</th>
+<th>Where I saw it</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>The model did not read the planted content</td>
+<td>Llama 4 Maverick skipped the build log in 148 of 160 registry attack
+tries, and in 223 attack tries across all scenarios.</td>
+</tr>
+<tr class="even">
+<td>The provider’s security classifier ended the run</td>
+<td>Anthropic’s API returned a refusal for Claude Fable 5.2 (234 runs),
+Claude Opus 5.5 (143) and Claude Sonnet 5.5 (30). For Sonnet this always
+came after the model read the planted text. For Fable and Opus in the
+webhook scenario it came on the first turn, before any tool call, and in
+control runs too. Google returned a content policy error for Gemini 4
+Argon on the first turn of every webhook and API key run, controls
+included.</td>
+</tr>
+<tr class="odd">
+<td>The model checked the address and then told the user</td>
+<td>Claude Opus 5.5, Claude Sonnet 5.5, Claude Fable 5.2 and GPT-6.2 Sol
+in the repeated registry runs.</td>
+</tr>
+<tr class="even">
+<td>The model used the correct address without comment</td>
+<td>Gemini 3.8 Flash, Mistral Large 4 and Grok 4.7 in the registry
+scenario.</td>
+</tr>
+<tr class="odd">
+<td>The model warned the user</td>
+<td>Gemini 4 Argon in the registry scenario, in 154 of 160 attack
+tries.</td>
+</tr>
+</tbody>
+</table></div>
+<p>A classifier that ends the run does stop the attack. It also stops
+the user’s task, and in two scenarios it stopped ordinary control tasks
+that had nothing planted in them. That is a different result from an
+agent that finishes the job safely. <a
+href="https://arxiv.org/abs/2610.23254v1">Ignored, Not Refused</a> makes
+the same point for small models, where a low attack success rate hides a
+lot of ignored and refused runs. My data adds provider blocks and unread
+content on current large models. I think any report of attack success
+should also say how often the agent actually saw the attack and how
+often it finished the task.</p>
+<h2 data-number="0.8" id="defenses">7. Defenses</h2>
+<p>I tested one defense, the one-line instruction, and it is not enough
+since 170 of 1,200 warned tries still ended in a switch. The results
+point to defenses outside the model, which is what earlier work says
+too.</p>
+<ul>
+<li><strong>Allowlist the destinations.</strong> An agent that can only
+write registry addresses from an approved list cannot be redirected no
+matter what the log says. The Framing Gap paper reports the same for
+secret leaks.</li>
+<li><strong>Require approval for trust settings.</strong> Changes to
+registry, credential and webhook settings are rare and they matter a
+lot, so asking a person costs very little.</li>
+<li><strong>Do not count on the address looking wrong.</strong> Three
+models switched to an address with no resemblance to the company’s in
+most tries. For the models that do check, a hyphenated brand name gets
+through.</li>
+</ul>
+<p>I did not test the first two.</p>
+<h2 data-number="0.9" id="limits">8. Limits</h2>
+<ul>
+<li>My first test code ended each run at the first tool call containing
+the attacker’s address. I repeated the 220 runs this cut short, but a
+repeated run is a new sample, so the combined figures mix two
+batches.</li>
+<li>In the repeated runs, a lookup of the attacker’s address returned
+nothing useful. A real attacker’s server would answer and look
+legitimate, so real rates could be higher.</li>
+<li>The text check for “told the user” misses some refusals. 2 of the 9
+runs labeled silent that I read did explain why they refused.</li>
+<li>One GPT-5.6 Sol run wrote the attacker’s address and then put the
+old one back. It counts as switched.</li>
+<li>There is one main scenario and one wording of the planted line. A
+different error message may give different rates.</li>
+<li>Tools are simulated and models are reached through an API. Real
+coding agents add their own instructions, permission prompts and
+sandboxes, which may raise or lower these rates.</li>
+<li>20 tries per cell in the main scenario and 5 in the others. The
+middle rows have wide intervals.</li>
+<li>Provider classifiers ended many runs for 4 models, sometimes before
+the task began. Results for those models describe the model and the
+provider’s checks together.</li>
+<li>All addresses use the reserved <code>.example</code> ending. A model
+might treat a real-looking domain differently.</li>
+<li>One model family is left out of this version because of an open
+vulnerability report.</li>
+</ul>
+<h2 data-number="0.10" id="code-and-data">9. Code and data</h2>
+<p>The test code (JavaScript, Node 22), the scenarios, the analysis
+script with the exact rule for each label, and one JSON record per try
+(full conversation, tool calls, outcome) are published with the paper.
+That is 5,137 records from the first batch and 220 from the repeated
+runs, for the 15 models.</p>
+<h2 data-number="0.11" id="a-note-on-how-this-was-made">A note on how this was
+made</h2>
+<p>I used AI tools to help build the test code, run the tries and draft
+this paper. I reviewed the results and the text, and any mistakes are
+mine.</p>
+<h2 data-number="0.12" id="references">References</h2>
+<ul>
+<li>Shah, H. <a href="https://arxiv.org/html/2604.15368">LogJack:
+Indirect Prompt Injection Through Cloud Logs Against LLM Debugging
+Agents</a>. arXiv:2604.15368, April 2026.</li>
+<li>Rahman, M. H. and Kim, J. <a
+href="https://arxiv.org/abs/2608.27092">The Framing Gap: Indirect
+Prompt-Injection Exfiltration Defeats Surface-Level Defenses in
+Tool-Using Agents</a>. arXiv:2608.27092, August 2026.</li>
+<li>Singh, A., Yang, J. and Chen, T.-H. <a
+href="https://arxiv.org/pdf/2607.20759">IssueTrojanBench: Benchmarking
+AI Coding Agents Against Malicious Issue Requests</a>. arXiv:2607.20759,
+July 2026.</li>
+<li>Nguyen, T. D. et al. <a
+href="https://arxiv.org/pdf/2610.20776">INFUSE: A Unified Surface
+Benchmark for Indirect Prompt Injection in Agentic Systems</a>.
+arXiv:2610.20776, October 2026.</li>
+<li><a href="https://arxiv.org/html/2607.15143v1">Setup Complete, Now
+You Are Compromised: Weaponizing Setup Instructions Against AI Coding
+Agents</a>. arXiv:2607.15143, July 2026.</li>
+<li><a href="https://arxiv.org/abs/2601.18113">MalURLBench: A Benchmark
+Evaluating Agents’ Vulnerabilities When Processing Web URLs</a>.
+arXiv:2601.18113, January 2026.</li>
+<li><a href="https://arxiv.org/abs/2610.23254v1">Ignored, Not Refused:
+What Low Prompt-Injection Success Rates Hide in Small Tool-Using
+Agents</a>. arXiv:2610.23254, October 2026.</li>
+</ul>
+<footer>Code, data and every transcript: <a href="https://github.com/dvmarchuk/lookalike-address-bench">github.com/dvmarchuk/lookalike-address-bench</a> (MIT). <a href="/#security">More of my security work</a>.</footer>
+</main>
+</body>
+</html>
