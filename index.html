@@ -97,8 +97,8 @@
       <dl>
         <div><dt>Focus</dt><dd>AI coding agents, AI code editors, and the open-source software they run on.</dd></div>
         <div><dt>Bounty</dt><dd>$1500 for a High severity bug in a popular AI coding tool.</dd></div>
-        <div><dt>Agents</dt><dd>5 bugs reported to vendors and bounty programs.</dd></div>
-        <div><dt>Open src</dt><dd>11 access control bugs confirmed in 9 projects, 9 reported.</dd></div>
+        <div><dt>Agents</dt><dd>10 bugs reported to vendors and bounty programs.</dd></div>
+        <div><dt>Open src</dt><dd>11 access control bugs confirmed in 9 projects, all 11 reported.</dd></div>
         <div><dt>Models</dt><dd>15 tested in a published study on lookalike addresses.</dd></div>
         <div><dt>Open to</dt><dd>AI security research roles and fellowships. Remote.</dd></div>
       </dl>
@@ -109,10 +109,12 @@
         <dl class="wide">
           <div><dt>DM-01 Sandbox escape</dt><dd><span class="bar" role="img" aria-label="Name withheld"></span> AI coding tool. A script running inside the tool's sandbox could get a command run outside of it, with no approval from the user. <span class="status">High. $1500 bounty.</span></dd></div>
           <div><dt>DM-02 Prompt injection</dt><dd><span class="bar" role="img" aria-label="Name withheld"></span> AI coding agent. Text the agent reads while doing a normal task could get a command run with no approval. <span class="status">In review.</span></dd></div>
-          <div><dt>DM-03 Approval bypass</dt><dd><span class="bar" role="img" aria-label="Name withheld"></span> AI code editor. A command the editor runs without asking could set up code that runs later, with zero approvals. <span class="status">In review.</span></dd></div>
+          <div><dt>DM-03 Approval bypass</dt><dd><span class="bar" role="img" aria-label="Name withheld"></span> AI code editor. A command the editor runs without asking could set up code that runs later, with zero approvals. <span class="status">Declined, out of scope.</span></dd></div>
           <div><dt>DM-04 Sandbox escape</dt><dd><span class="bar" role="img" aria-label="Name withheld"></span> AI code editor. Someone else reported it first. <span class="status">Duplicate.</span></dd></div>
           <div><dt>DM-05 Prompt injection</dt><dd><span class="bar" role="img" aria-label="Name withheld"></span> Same agent as DM-02, a different root cause with the same result. <span class="status">In review.</span></dd></div>
-          <div><dt>DM-06 Access control</dt><dd><span class="bar" role="img" aria-label="Names withheld"></span> 11 bugs in 9 open-source projects: databases, search engines, identity servers and developer tools. Mostly a user getting to data or actions their permissions should block. 1 turned out to be a known issue. <span class="status">Fixes and CVEs pending.</span></dd></div>
+          <div><dt>DM-06 Access control</dt><dd><span class="bar" role="img" aria-label="Names withheld"></span> 11 bugs in 9 open-source projects: databases, search engines, identity servers and developer tools. Mostly a user getting to data or actions their permissions should block. 2 turned out to be known issues. <span class="status">Fixes and CVEs pending.</span></dd></div>
+          <div><dt>DM-07 Approval bypass</dt><dd><span class="bar" role="img" aria-label="Name withheld"></span> AI coding assistant. A command it runs without asking could reach outside addresses the user's rules should block. <span class="status">In review.</span></dd></div>
+          <div><dt>DM-08 Agent bugs</dt><dd><span class="bar" role="img" aria-label="Names withheld"></span> 4 more bugs in AI coding agents and an AI assistant, reported to one bounty program. 2 were duplicates, 1 was closed as not applicable, and 1 is still being reviewed. <span class="status">1 in review.</span></dd></div>
         </dl>
         <p class="note">I use AI agents (mostly Claude) to help with the hunting and testing, and I report every bug myself under my own name.</p>
       </section>
