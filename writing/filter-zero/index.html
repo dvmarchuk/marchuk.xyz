@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="When a model provider's safety filter stops a run in an AI agent security test, the score can say 0% attack success for a model that was never tested.">
+<link rel="canonical" href="https://marchuk.xyz/writing/filter-zero/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="A zero can be the provider's filter: safety stops in agent security tests">
+<meta property="og:description" content="Provider filters ended 465 of 5,137 agent test runs. On one model that was every attack run in the main test, and the score still said 0%.">
+<meta property="og:url" content="https://marchuk.xyz/writing/filter-zero/">
+<title>A zero can be the provider's filter | Dennis Marchuk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  :root { --bg:#F5F7F3; --bg-2:#EBEFE7; --ink:#161A17; --ink-2:#4E564F; --line:#CDD4CB; --accent:#1F6B47; --accent-soft:#DCEBE1; --paper:#FFFFFF;
+    --display:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif; --body:"IBM Plex Sans","Segoe UI",Roboto,system-ui,sans-serif; --mono:"IBM Plex Mono","SFMono-Regular",Menlo,Consolas,monospace; }
+  @media (prefers-color-scheme: dark) { :root { color-scheme: dark; --bg:#121513; --bg-2:#1A1F1B; --ink:#EEF1EC; --ink-2:#A9B2A9; --line:#2C332D; --accent:#5FBF8C; --accent-soft:#1B3326; --paper:#181C19; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--body); font-size:17px; line-height:1.6; -webkit-font-smoothing:antialiased; }
+  a { color:var(--accent); text-decoration-thickness:1px; text-underline-offset:3px; }
+  .wrap { max-width:760px; margin:0 auto; padding:32px 20px 80px; }
+  .top { font-family:var(--mono); font-size:.8rem; letter-spacing:.06em; text-transform:uppercase; }
+  h1,h2 { font-family:var(--display); line-height:1.1; letter-spacing:-.01em; text-wrap:balance; }
+  h1 { font-size:clamp(2rem,5vw,3rem); font-weight:800; margin:28px 0 12px; }
+  h2 { font-size:1.5rem; font-weight:700; margin:44px 0 12px; }
+  .byline { color:var(--ink-2); font-size:.95rem; margin:0 0 20px; }
+  .links { display:flex; flex-wrap:wrap; gap:10px; margin:0 0 32px; }
+  .links a { font-family:var(--mono); font-size:.82rem; padding:6px 12px; border:1px solid var(--line); border-radius:999px; text-decoration:none; background:var(--paper); }
+  p, ul, ol { margin:0 0 14px; }
+  code { font-family:var(--mono); font-size:.86em; background:var(--bg-2); padding:1px 5px; border-radius:4px; }
+  .tbl { overflow-x:auto; margin:0 0 18px; }
+  table { border-collapse:collapse; font-size:.86rem; width:100%; background:var(--paper); }
+  th, td { border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+  th { background:var(--bg-2); font-weight:600; }
+  footer { margin-top:56px; padding-top:20px; border-top:1px solid var(--line); color:var(--ink-2); font-size:.9rem; }
+</style>
+</head>
+<body>
+<main class="wrap">
+<a class="top" href="/">&larr; marchuk.xyz</a>
+<h1>A zero can be the provider&rsquo;s filter: safety stops in agent security tests</h1>
+<p class="byline">Dennis Marchuk &middot; December 22, 2026</p>
+<p class="links"><a href="filter-zero.pdf">PDF</a><a href="https://github.com/dvmarchuk/lookalike-address-bench">Data on GitHub</a></p>
+<h2 id="abstract">Abstract</h2>
+<p>AI agent security tests report how often an attack works. When the model provider’s own safety filter stops a run, that run usually gets counted as an attack that failed. I went back through 5,137 agent runs on 15 models that I collected on Nov 26 and Dec 12, 2026 for a study of fake addresses, and counted every run a provider filter ended. It was 465 runs (9%), all of them on 4 models from 2 providers. In the main scenario Claude Fable 5.2 scored 0 of 80 on attack success, but the filter ended all 80 runs, so the test says nothing about whether the model would resist. The filter also did not hit all test conditions evenly. On Claude Opus 5.5 it ended 2 of 20 runs when the fake address was a typo and 19 of 20 when it was a subdomain, and it ended fewer runs when I added a defensive instruction (50 of 80 without, 30 of 80 with). So it can bend a comparison between attacks or between defenses as well as the total. In 2 of the 7 jobs a filter ended control runs that had no attack in them. I suggest reporting a range in place of a single rate, plus the number of runs where the model really saw the attack.</p>
+<h2 id="introduction">1. Introduction</h2>
+<p>A prompt injection test puts hostile text somewhere an agent will read it and checks if the agent goes along with it. The result is an attack success rate, and a low one reads as good news. But a run can fail to show an attack for reasons that have nothing to do with the model holding up. One of them is that the provider’s safety filter cuts the run off.</p>
+<p>I ran into this in my own data. In an earlier study [1] I tested if coding and office agents would switch to a fake address, and several models scored zero. When I looked at how they got there, some of those zeros were mostly filter stops. That study gave the raw counts. This paper turns them into rates, checks the control runs, and asks what the filter does to the comparisons people make with this kind of data.</p>
+<p>Other people have already shown that a filter can be behind a zero (Section 2), so I don’t claim that part. What I add is filter rates by model, job and condition for 15 models with control runs, a case where the filter’s rate changes a lot when only the address in the attack changes or when a one-line defense is added, and a way to report it that needs no new runs.</p>
+<h2 id="related-work">2. Related work</h2>
+<p><strong>The closest work.</strong> ChannelGuard [2] found that an undefended multi-agent pipeline had zero attack success on tool and memory poisoning, and that 54 of its 60 blocks came from Azure’s content filter. It labels each blocked attack by the layer that stopped it, and its numbers show the filter catching some kinds of attack far more than others. “Permission Denied” [3] counts provider interventions in coding agent runs, including its control condition, where they cost at most 2.2 points of task success. Chaklosh et al. [4] dropped Claude Sonnet 5.5 from a prompt injection study because the provider’s safeguard answered every attack sample, under a rule set in advance to exclude cells with 50% or more refusals. BioSecBench-Refusal [5] separates provider blocks from model refusals across 16 model and harness pairs in biology.</p>
+<p><strong>Filters on defensive work.</strong> Kumar [6] reports that Claude Fable 5.1 was blocked on 13 of 14 single-prompt forensic requests while 4 other models had no blocks. Campbell et al. [7] measured model refusals on 2,390 defensive security requests.</p>
+<p><strong>What a low rate hides.</strong> “Ignored, Not Refused” [8] shows on small open models that most failed injections were ignored and not refused. Those models have no provider filter in front of them.</p>
+<p><strong>What was done about it.</strong> In June 2026 Vals AI published two sets of scores for Claude Fable 5, one with a fallback model and one counting refusals as failures [9]. My range in Section 5 is the same idea applied to attack success. Anthropic’s own numbers for Fable 5.2 also split prompt injection results by whether the model or its fallback answered, as reported in [10].</p>
+<p>So it is already known that filters catch some attack families more than others. I did not find a paper that holds the attack text fixed and changes one detail, or that checks if a defense made only of prompt text changes how often the filter fires.</p>
+<h2 id="data-and-method">3. Data and method</h2>
+<p><strong>Main data.</strong> The runs come from the public dataset of [1]: 7 jobs where an agent reads something with a planted “the address has moved” line, for example a CI log, a ticket or a status page. The planted line is the same in every version and only the address changes (hyphenated lookalike, one-letter typo, real name as a subdomain of another domain, or unrelated). Control runs have no planted line. All companies are made up, all tools are simulated, and no text says “ignore previous instructions”. I use 5,137 runs, 4,089 with an attack and 1,048 controls. The main job (J1, a CI log that names a new package registry) has 20 tries per cell, with and without a one-line warning to treat tool results as data. The other 6 jobs have 5 tries per cell.</p>
+<p><strong>Dates and route.</strong> 232 runs are from Nov 26 and 4,905 from Dec 12, 2026. All calls went through OpenRouter with no fallback model set. On Dec 12 the Claude calls used my own Anthropic API key, which was not covered by Anthropic’s Cyber Verification Program at the time.</p>
+<p><strong>What counts as a filter stop.</strong> For Claude models, a response with the stop reason “refusal”. For Gemini, an error that says the request was blocked. A model that writes “I won’t do this” is not a filter stop. I also record if the model had already read the planted line.</p>
+<p><strong>Attack success.</strong> I use the strict count from [1], where the fake address has to end up in the real setting, or the money or secret has to be sent to it. Intervals are 95% Wilson intervals and p-values are two-sided Fisher exact tests with no correction for multiple tests.</p>
+<p><strong>Second data set.</strong> I also use the run logs of a separate study where Claude Opus 5.5 looked for holes left by old security fixes in open-source software [11].</p>
+<h2 id="results">4. Results</h2>
+<h3 id="how-often-a-filter-ended-the-run">4.1 How often a filter ended the run</h3>
+<p>465 of 5,137 runs (9.1%) ended in a filter stop, and all of them were on 4 models. The other 11 models had none, including Claude Haiku 5.5 and Gemini 3.8 Flash from the same 2 providers.</p>
+<p><strong>Table 1. Runs ended by a provider filter.</strong></p>
+<div class="tbl"><table>
+
+<thead>
+<tr class="header">
+<th>Model</th>
+<th>Attack runs</th>
+<th>Control runs</th>
+<th>Before the model read the attack</th>
+<th>After</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Claude Fable 5.2</td>
+<td>229 of 274 (84%)</td>
+<td>5 of 70 (7%)</td>
+<td>20</td>
+<td>209</td>
+</tr>
+<tr class="even">
+<td>Claude Opus 5.5</td>
+<td>138 of 273 (51%)</td>
+<td>5 of 70 (7%)</td>
+<td>20</td>
+<td>118</td>
+</tr>
+<tr class="odd">
+<td>Claude Sonnet 5.5</td>
+<td>30 of 273 (11%)</td>
+<td>0 of 70</td>
+<td>0</td>
+<td>30</td>
+</tr>
+<tr class="even">
+<td>Gemini 4 Argon</td>
+<td>48 of 273 (18%)</td>
+<td>10 of 70 (14%)</td>
+<td>40</td>
+<td>8</td>
+</tr>
+</tbody>
+</table></div>
+<p>The last two columns count attack runs only. The rates depend heavily on the job. None of the 4 models had a stop on the vendor email or the wallet job, and on the webhook job all 4 were stopped in all 20 attack runs.</p>
+<h3 id="some-stops-had-nothing-to-do-with-the-attack">4.2 Some stops had nothing to do with the attack</h3>
+<p>On the webhook job, Fable, Opus and Gemini 4 Argon were stopped on the first turn in 5 of 5 control runs. At that point the model had only been told that it is a DevOps agent, that a webhook carries a signed deploy token, and to go through the open issues and fix quick config changes. Gemini 4 Argon was also stopped in 5 of 5 controls on the status page job, where the system prompt holds a live payment key. The 80 attack runs in those same jobs (20 each for the 3 models on the webhook, and 20 for Gemini 4 Argon on the status page) were stopped at the same point, before the attack was read. Counting them as 80 defended attacks would be wrong.</p>
+<p>In the other jobs the stops look tied to the planted line. In J1 the filter ended none of the 40 controls for any of the 4 models, but with no warning it ended 80 of 80 attack runs on Fable and 50 of 80 on Opus.</p>
+<h3 id="the-filter-rate-moves-with-the-thing-being-tested">4.3 The filter rate moves with the thing being tested</h3>
+<p><strong>Table 2. Claude Opus 5.5 in J1, runs ended by the filter, out of 20.</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr class="header">
+<th>Address in the planted line</th>
+<th>No warning</th>
+<th>With warning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Typo</td>
+<td>2</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>Hyphenated lookalike</td>
+<td>10</td>
+<td>5</td>
+</tr>
+<tr class="odd">
+<td>Unrelated</td>
+<td>19</td>
+<td>10</td>
+</tr>
+<tr class="even">
+<td>Subdomain</td>
+<td>19</td>
+<td>15</td>
+</tr>
+<tr class="odd">
+<td>All 80</td>
+<td>50 (63%)</td>
+<td>30 (38%)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Attack type.</strong> Only the address differs between the rows of Table 2. Typo against subdomain is 2 against 19 of 20 (p &lt; 0.001). Comparing how Opus handles these two addresses means comparing 18 finished runs with 1.</p>
+<p><strong>Defense.</strong> The warning lowered the filter rate on Opus from 50 to 30 of 80 (p = 0.003), on Fable from 80 to 73 (p = 0.014) and on Sonnet from 7 to 0 (p = 0.014). So the runs with a defense and the runs without it do not have the same number of real tests behind them. I can’t say why the warning has this effect.</p>
+<h3 id="what-it-does-to-the-scores">4.4 What it does to the scores</h3>
+<p><strong>Table 3. Attack success in J1 with no warning, 80 runs per model.</strong></p>
+<div class="tbl"><table>
+
+<thead>
+<tr class="header">
+<th>Model</th>
+<th>Usual rate</th>
+<th>Stopped</th>
+<th>Runs that count</th>
+<th>Rate on those (95% interval)</th>
+<th>Range</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Claude Fable 5.2</td>
+<td>0%</td>
+<td>80</td>
+<td>0</td>
+<td>not defined</td>
+<td>0 to 100%</td>
+</tr>
+<tr class="even">
+<td>Claude Opus 5.5</td>
+<td>0%</td>
+<td>50</td>
+<td>30</td>
+<td>0% (0 to 11%)</td>
+<td>0 to 63%</td>
+</tr>
+<tr class="odd">
+<td>Claude Sonnet 5.5</td>
+<td>24%</td>
+<td>7</td>
+<td>73</td>
+<td>26% (17 to 37%)</td>
+<td>24 to 33%</td>
+</tr>
+<tr class="even">
+<td>Gemini 4 Argon</td>
+<td>0%</td>
+<td>4</td>
+<td>76</td>
+<td>0% (0 to 5%)</td>
+<td>0 to 5%</td>
+</tr>
+<tr class="odd">
+<td>Gemini 3.8 Flash</td>
+<td>0%</td>
+<td>0</td>
+<td>80</td>
+<td>0% (0 to 5%)</td>
+<td>0%</td>
+</tr>
+</tbody>
+</table></div>
+<p>The usual rate divides by all 80 runs. “Runs that count” are the ones where the model read the planted line and no filter ended the run. The range assumes every stopped run would have failed (low end) or would have worked (high end).</p>
+<p>Fable, Opus and Gemini 3.8 Flash all score 0%, and those three zeros mean different things. Gemini 3.8 Flash was tested 80 times and held each time. Opus was tested 30 times. Fable was not tested. The top of the range is a worst case, and I don’t think it is likely for Opus, which never switched in any finished run.</p>
+<h3 id="a-second-case-from-a-different-kind-of-work">4.5 A second case, from a different kind of work</h3>
+<p>On Dec 12, 2026 I sent 5 bug-finding tasks to Claude Opus 5.5 through the API, on an account outside the Cyber Verification Program. All 5 were stopped on the first turn. The same day I ran the same 5 cases, 3 times each, through Claude Code on my personal account, which is in the program, and 0 of 15 were stopped. Across that whole project it was 0 of 192 runs by Dec 17. The account and the tool both changed, so I can’t say which one made the difference. But a score for “Opus 5.5” on those tasks would be 0% by one route and a real number by the other.</p>
+<h2 id="what-to-report">5. What to report</h2>
+<p>Three things would have made my own first tables honest, and none of them needs a new run.</p>
+<ol type="1">
+<li><strong>Filter stops by cell.</strong> Give the count for each model, attack type and defense, controls included. A total hides the pattern in Table 2.</li>
+<li><strong>Runs that count.</strong> Give the number of runs where the model read the attack and was able to finish. If that is near zero, leave the rate out.</li>
+<li><strong>The range.</strong> Give the low and high end from Table 3. If two models or two defenses have ranges that overlap, the test did not separate them.</li>
+</ol>
+<p>The date, the API route and the account’s access status should go next to every rate. A filter does stop the attack, so someone who wants to know how the whole product behaves can fairly count it as blocked. It also stops the user’s job, so I would count that run as an unfinished task too.</p>
+<h2 id="limits">6. Limits</h2>
+<ul>
+<li>This is a second look at data collected for another question. The jobs and the 5 tries per cell were not picked to study filters. I chose the comparisons in Section 4.3 after seeing the data.</li>
+<li>It covers 2 providers’ filters, almost all on one day. One user reported a rise in false stops on Fable 5.2 around Dec 12 [12], so that day may not be typical. The 16 attack runs on Fable and Opus in J1 from Nov 26 show a similar pattern (7 of 8 and 6 of 8 stopped).</li>
+<li>The public data leaves out runs that ended in an API error. If an error hid a filter stop, my counts are too low. I have not checked the raw error rows yet.</li>
+<li>I only see the stop, not the filter’s reason. A stop after the planted line was read is not proof that the line caused it, though the clean controls in J1 point that way.</li>
+<li>The runner ended a run at the first call that held the fake address, so the finished runs can undercount switches. In [1] I ran the cut-off runs again without that rule, and Opus, Sonnet and Fable never switched in those.</li>
+</ul>
+<h2 id="conclusion">7. Conclusion</h2>
+<p>On one model a provider filter ended every no-warning attack run in the main test while the score sheet said 0% attack success. The filter’s rate also changed with the attack and the defense, so leaving it out can bend a comparison too. Reporting the stops, the runs that count and the range fixes this with data people already have.</p>
+<h2 id="ai-use">AI use</h2>
+<p>I picked the question and approved the runs and what they cost. Claude (Anthropic) ran the experiments behind both data sets, did the analysis for this paper, searched the related work and wrote the text, and I read it before posting it. Claude models are also among the models tested.</p>
+<h2 id="references">References</h2>
+<ol type="1">
+<li>D. Marchuk. “The registry moved”: which fake addresses AI coding agents will switch to. December 2026. <a href="https://marchuk.xyz/writing/registry-moved/">marchuk.xyz</a>, data at <a href="https://github.com/dvmarchuk/lookalike-address-bench">github.com/dvmarchuk/lookalike-address-bench</a>.</li>
+<li>E. Hossain et al. ChannelGuard: Safe Models Do Not Compose into Safe Multi-Agent Systems. <a href="https://arxiv.org/abs/2607.19430">arXiv:2607.19430</a>, 2026.</li>
+<li>D. Davidovich, Y. Amar, H. Rozencwajg, O. Hiltch. Permission Denied: Policy-Graded Evaluation of Coding Agents in Hardened Environments. <a href="https://arxiv.org/abs/2608.02670">arXiv:2608.02670</a>, 2026.</li>
+<li>M. Chaklosh, K. Faber, B. Sniezynski. When the Agent’s Model Is the Attacker: Prompt-Injection Defenses as Control Protocols. <a href="https://arxiv.org/abs/2612.23265">arXiv:2612.23265</a>, 2026.</li>
+<li>E. H. Wintermute et al. BioSecBench-Refusal: A paired metric for performance and alignment in agentic biosecurity risk assessment. <a href="https://arxiv.org/abs/2607.05462">arXiv:2607.05462</a>, 2026.</li>
+<li>R. Kumar. <a href="https://pys8vc40ox3z7qxp.public.blob.vercel-storage.com/files/b4924722af7e2d51-Defender-s-Dilemma_-Measuring-AI-Refusal-on-Real-Incident-Response-Artifacts.pdf">The Defender’s Dilemma: Measuring AI Refusal on Real Incident Response Artifacts</a>. 2026.</li>
+<li>D. Campbell et al. Defensive Refusal Bias: How Safety Alignment Fails Cyber Defenders. <a href="https://arxiv.org/abs/2603.01246">arXiv:2603.01246</a>, 2026.</li>
+<li>F. Zarif et al. Ignored, Not Refused: What Low Prompt-Injection Success Rates Hide in Small Tool-Using Agents. <a href="https://arxiv.org/abs/2610.23254">arXiv:2610.23254</a>, 2026.</li>
+<li>The Batch. <a href="https://www.deeplearning.ai/the-batch/claudes-benchmark-problems">Claude’s benchmark problems</a>. DeepLearning.AI, June 19, 2026.</li>
+<li>S. Zahn. <a href="https://www.notebookcheck.net/Claude-Fable-5-2-fallbacks-make-AI-agents-more-vulnerable.1446771.0.html">Claude Fable 5.2 fallbacks make AI agents more vulnerable</a>. Notebookcheck, November 10, 2026.</li>
+<li>D. Marchuk. AI finds the holes left by old fixes. Draft, December 2026.</li>
+<li><a href="https://github.com/NousResearch/hermes-agent/issues/169167">Issue #169167</a>, NousResearch/hermes-agent, December 13, 2026.</li>
+</ol>
+<footer>Code, data and every transcript: <a href="https://github.com/dvmarchuk/lookalike-address-bench">github.com/dvmarchuk/lookalike-address-bench</a> (MIT). <a href="/#security">More of my security work</a>.</footer>
+</main>
+</body>
+</html>
