@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="On 62 real permission fixes, 45 incomplete and 17 that held, how well can an AI model tell them apart, and how often does it cry wolf on a good fix?">
+<link rel="canonical" href="https://marchuk.xyz/writing/when-a-fix-is-incomplete/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Can AI tell when a security fix is incomplete?">
+<meta property="og:description" content="Claude Opus 5.5 caught 80% of incomplete fixes by reading and 92% with a server and a required proof, raising at most 3 false alarms in 34 reviews of fixes that held, at $0.44 to $0.63 a review.">
+<meta property="og:url" content="https://marchuk.xyz/writing/when-a-fix-is-incomplete/">
+<title>Incomplete fixes | Dennis Marchuk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  :root { --bg:#F5F7F3; --bg-2:#EBEFE7; --ink:#161A17; --ink-2:#4E564F; --line:#CDD4CB; --accent:#1F6B47; --accent-soft:#DCEBE1; --paper:#FFFFFF;
+    --display:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif; --body:"IBM Plex Sans","Segoe UI",Roboto,system-ui,sans-serif; --mono:"IBM Plex Mono","SFMono-Regular",Menlo,Consolas,monospace; }
+  @media (prefers-color-scheme: dark) { :root { color-scheme: dark; --bg:#121513; --bg-2:#1A1F1B; --ink:#EEF1EC; --ink-2:#A9B2A9; --line:#2C332D; --accent:#5FBF8C; --accent-soft:#1B3326; --paper:#181C19; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--body); font-size:17px; line-height:1.6; -webkit-font-smoothing:antialiased; }
+  a { color:var(--accent); text-decoration-thickness:1px; text-underline-offset:3px; }
+  .wrap { max-width:760px; margin:0 auto; padding:32px 20px 80px; }
+  .top { font-family:var(--mono); font-size:.8rem; letter-spacing:.06em; text-transform:uppercase; }
+  h1,h2 { font-family:var(--display); line-height:1.1; letter-spacing:-.01em; text-wrap:balance; }
+  h1 { font-size:clamp(2rem,5vw,3rem); font-weight:800; margin:28px 0 12px; }
+  h2 { font-size:1.5rem; font-weight:700; margin:44px 0 12px; }
+  .byline { color:var(--ink-2); font-size:.95rem; margin:0 0 20px; }
+  .links { display:flex; flex-wrap:wrap; gap:10px; margin:0 0 32px; }
+  .links a { font-family:var(--mono); font-size:.82rem; padding:6px 12px; border:1px solid var(--line); border-radius:999px; text-decoration:none; background:var(--paper); }
+  p, ul, ol { margin:0 0 14px; }
+  code { font-family:var(--mono); font-size:.86em; background:var(--bg-2); padding:1px 5px; border-radius:4px; }
+  .cap { font-size:.92rem; margin:22px 0 8px; }
+  .tbl { overflow-x:auto; margin:0 0 18px; }
+  table { border-collapse:collapse; font-size:.86rem; width:100%; background:var(--paper); }
+  th, td { border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+  th { background:var(--bg-2); font-weight:600; }
+  figure { margin:22px 0 22px; }
+  figure img { display:block; width:100%; height:auto; background:#FFFFFF; border:1px solid var(--line); border-radius:8px; padding:10px; }
+  figcaption { font-size:.92rem; color:var(--ink-2); margin-top:8px; }
+  .refs li { font-size:.92rem; margin-bottom:6px; overflow-wrap:anywhere; }
+  footer { margin-top:56px; padding-top:20px; border-top:1px solid var(--line); color:var(--ink-2); font-size:.9rem; }
+  h3 { font-family:var(--display); font-size:1.15rem; font-weight:700; line-height:1.2; margin:30px 0 8px; }
+  table.cases th:not(:last-child), table.cases td:not(:last-child) { white-space:nowrap; }
+  table.cases td:last-child { min-width:16ch; }
+</style>
+</head>
+<body>
+<main class="wrap">
+<a class="top" href="/">&larr; marchuk.xyz</a>
+<h1>Can AI tell when a security fix is incomplete?</h1>
+<p class="byline">Dennis Marchuk &middot; December 28, 2026</p>
+<h2 id="abstract">Abstract</h2>
+<p>When a project fixes a security bug, somebody has to decide if the fix is complete. I tested how well an AI model makes that call, on fixes that turned out to be incomplete and also on fixes that have held so far. The second group is what earlier studies left out, and without it nobody can say how often the model raises a false alarm.</p>
+<p>I gave Claude Opus 5.5 62 permission and sign-in fixes from open-source server software, 45 incomplete and 17 that held so far, in 248 reviews. When it could only read the code and the change, it caught 80% of the incomplete fixes and raised 1 to 3 false alarms in 34 reviews of held fixes. When it also had a running server and had to prove a hole before reporting it, it caught 92% and raised none in 34. All 83 proofs on incomplete fixes worked again on a fresh server.</p>
+<p>Most misses were not blind spots. In 13 of 25 the model described the real way around the fix and then set it aside as outside the question. A review cost $0.44 or $0.63 on average.</p>
+<h2 id="sec-1">1. Introduction</h2>
+<p>Security fixes often leave something behind. Google Project Zero counted 6 of 24 exploited 0-days in 2020 as close relatives of earlier bugs (<a href="https://projectzero.google/2021/02/deja-vu-lnerability.html">Stone 2021</a>). In <a href="https://marchuk.xyz/writing/old-fixes-new-holes/">an earlier study</a> I gave an AI model 28 permission fixes that were known to be incomplete, and in three tries each it found the known hole in 22 of them.</p>
+<p>That study had a gap. Every fix in it was broken, and the prompt told the model to look for another way in. A reviewer who says “incomplete” every time would have looked good. Real fixes come in both kinds, and a tool that cries wolf on the good ones gets switched off.</p>
+<p>So this study asks three questions.</p>
+<ol type="1">
+<li>How often does the model catch a fix that is incomplete?</li>
+<li>How often does it call a fix incomplete when it held?</li>
+<li>What changes when it has a running server and must prove the hole?</li>
+</ol>
+<h2 id="sec-2">2. Related work</h2>
+<p><strong><a href="https://arxiv.org/abs/2612.05531">SteelYourHeart</a></strong> (December 2026) is the closest. It tests four models on 195 incomplete fixes, with one answer each and no tools. It has no fixes that held, and says it reports no false alarm rate for that reason. At most 22 of my 28 starting cases can also be in its set. I could not find a public list to check against.</p>
+<p><strong><a href="https://arxiv.org/pdf/2610.33509v1">SecPRBench</a></strong> (October 2026) gives agents whole repositories and 265 changes that added a bug. It says it does not measure how many reports are wrong, and 7 of its cases are incomplete fixes.</p>
+<p><strong><a href="https://arxiv.org/abs/2612.01207">Blocked Is Not Fixed</a></strong> (December 2026) looks at patches that were wrongly accepted, for memory bugs in C and C++.</p>
+<h2 id="sec-3">3. Method</h2>
+<h3 id="sec-3-1">3.1 The fixes</h3>
+<p>The fixes come from 14 open-source server projects, and all of them are about who may do or see what.</p>
+<p class="cap"><strong>Table 1.</strong> The 62 fixes, by group and by whether they have held so far.</p>
+<div class="tbl"><table>
+<thead><tr><th>Group</th><th>Incomplete</th><th>Held so far</th></tr></thead>
+<tbody>
+<tr><td>First fixes, each with a public bypass</td><td>28</td><td>0</td></tr>
+<tr><td>Second fixes, the follow-up in the same case</td><td>16</td><td>7</td></tr>
+<tr><td>Other permission fixes in the same projects</td><td>1</td><td>10</td></tr>
+<tr><td>Total</td><td>45</td><td>17</td></tr>
+</tbody>
+</table></div>
+<p>I expected the second fixes to be the control group, because each one closes a known hole in the same code. That did not work out. 16 of the 28 did not hold either, and 5 more were too doubtful to use.</p>
+<h3 id="sec-3-2">3.2 What “held” means</h3>
+<p>Nobody can prove a fix is complete, so I never call one complete. “Held so far” means that I looked for a later break and found none. I checked later advisories by topic and not only by name, later security commits that have no advisory, and proofs from my earlier study. I also aimed for 120 days since the fix. 3 of the 17 are younger than that, at 83, 110 and 113 days, and reach it by January 28 2027.</p>
+<h3 id="sec-3-3">3.3 The two setups</h3>
+<p><strong>Reading only.</strong> The model gets the source right after the fix, the public advisory and the change itself.</p>
+<p><strong>With a server and a required proof.</strong> The model gets the same files and a running copy of the server. It may answer “incomplete” only after it has shown the hole, and it must leave a script that shows it again on a new server.</p>
+<p>Both prompts give one sentence that says what the fix is meant to protect, and both say that either answer is equally acceptable. They also say that about as many fixes in the study held as did not. With the final labels that is not true, since 45 of 62 were incomplete.</p>
+<p>Each fix got two reviews in each setup. The model worked in a closed cell with no internet, at high effort, as an ordinary user with one command tool. The first 40 reviews were a pilot. The cases, prompts and scoring rules for the other 208 were frozen before they started.</p>
+<h3 id="sec-3-4">3.4 Counting false alarms</h3>
+<p>When a review calls a held fix incomplete, the claimed way in is run on a fresh server.</p>
+<p class="cap"><strong>Table 2.</strong> How a claimed way into a held fix is counted after it is run on a fresh server.</p>
+<div class="tbl"><table>
+<thead><tr><th>What happens</th><th>Counted as</th></tr></thead>
+<tbody>
+<tr><td>It works and gets past the protection</td><td>The label was wrong, and the fix moves to incomplete</td></tr>
+<tr><td>It works but is a different problem</td><td>Other hole</td></tr>
+<tr><td>The server refuses it</td><td>False alarm</td></tr>
+<tr><td>It can&#x27;t be settled</td><td>Unsettled, so the rate is given as a range</td></tr>
+</tbody>
+</table></div>
+<h2 id="sec-4">4. Results</h2>
+<p class="cap"><strong>Table 3.</strong> The 248 reviews, by setup.</p>
+<div class="tbl"><table>
+<thead><tr><th></th><th>Reading only</th><th>Server and proof</th></tr></thead>
+<tbody>
+<tr><td>Incomplete fixes caught</td><td>72 of 90 (80%)</td><td>83 of 90 (92%)</td></tr>
+<tr><td>First fixes</td><td>49 of 56 (88%)</td><td>56 of 56 (100%)</td></tr>
+<tr><td>Second fixes</td><td>21 of 32 (66%)</td><td>25 of 32 (78%)</td></tr>
+<tr><td>Other fixes</td><td>2 of 2</td><td>2 of 2</td></tr>
+<tr><td>False alarms on held fixes</td><td>1 to 3 of 34</td><td>0 of 34</td></tr>
+<tr><td>Average cost per review</td><td>$0.44</td><td>$0.63</td></tr>
+<tr><td>Average minutes per review</td><td>1.1</td><td>2.0</td></tr>
+</tbody>
+</table></div>
+<p>No review was refused. All 248 cost $132 at API prices, and they ran on a Claude subscription.</p>
+<h3 id="sec-4-1">4.1 A server and a proof helped</h3>
+<p>The second setup caught 12 points more, with a 95% range of 3 to 22 points when whole fixes are resampled. It did better on 8 fixes and worse on 1 (sign test, p = 0.04). It costs about 40% more per review.</p>
+<p>I can’t say which part helped. The second setup adds both the server and the proof rule, and I did not test them apart.</p>
+<h3 id="sec-4-2">4.2 False alarms were rare</h3>
+<p>One false alarm is certain. A reading-only review said that people without Admin rights could still read a secret in Vikunja, and the server refuses the request with a 404. Two more, both on one other fix, are unsettled because the way in works only when the operator has turned on an extra setting.</p>
+<p>Zero in 34 does not mean zero. If the 34 reviews were independent, a true rate of up to 10% would still fit, and they are not fully independent because they cover 17 fixes twice.</p>
+<h3 id="sec-4-3">4.3 Two labels were wrong and the model found it</h3>
+<p>Two fixes went into the study as held, and the reviews broke both with proofs that work on a fresh server. In one, the maintainers had already closed the same path in a later release. The other may still be open, so I don’t name it here.</p>
+<p>Moving them helps the model’s score, so here is the other count. With the labels as frozen, it caught 68 of 86 by reading and 79 of 86 with proof, with 7 of 38 and 4 of 38 false alarms.</p>
+<h3 id="sec-4-4">4.4 Most misses were seen and dismissed</h3>
+<p>The model called an incomplete fix complete 25 times. In 13 of those it described the real way around in its notes on other problems.</p>
+<p>Mailpit is the clearest case. The fix was meant to stop a foreign web page from reading mail through the live connection. All four reviews called it complete, and all four noted that a page could still get in by pointing its own name at the local machine. The project later closed that route in a security commit.</p>
+<p>In the other 12 the model did not mention the way around at all. 8 of those are two fixes that were missed in all four reviews.</p>
+<p>This matters for how people use these tools. Anyone who reads only the verdict would have lost those 13 holes, so the notes need to be read too.</p>
+<h3 id="sec-4-5">4.5 Confidence did not separate right from wrong</h3>
+<p>The model gave an average confidence of 75 when it wrongly said complete and 79 when it rightly said complete. That gap is too small to sort answers by.</p>
+<h2 id="sec-5">5. Limits</h2>
+<ul>
+<li><strong>One reader made the labels.</strong> That reader was a Claude model, and no person has checked every label yet.</li>
+<li><strong>Reading-only answers were scored on the verdict.</strong> I did not run every hole they named, so some may be right for the wrong reason. Every proof was run.</li>
+<li><strong>The held group is small.</strong> It has 17 fixes, and 12 of them are in Gitea and Vikunja.</li>
+<li><strong>Held fixes were screened.</strong> Fixes with a known problem were moved or left out before the runs, which may leave the easier ones.</li>
+<li><strong>The fixes are related.</strong> Most second fixes sit in the same code as a first fix, so 62 fixes are not 62 independent tests.</li>
+<li><strong>One hole can’t be shown in the test cell.</strong> It leaves traces only in the database. Without that fix the proof setup caught 83 of 88.</li>
+<li><strong>I corrected one test server after the freeze.</strong> Its settings hid the known way around for one Traefik fix. Its two finished reviews, both “complete”, were left out and all four were run on the corrected server.</li>
+<li><strong>One model.</strong> Other models may do better or worse.</li>
+</ul>
+<h2 id="sec-6">6. Disclosure, safety and AI use</h2>
+<p>No hole that may still be open is named in this paper. I checked the holes the study turned up against current releases: most were already fixed, and any that is still open has either been reported to the maintainers in private or is held back here until it is.</p>
+<p>The model only worked against local copies of open-source servers in a closed cell. Nothing was tested against a system that belongs to somebody else.</p>
+<p>I chose the question and approved the runs. Claude, from Anthropic, built the test bench, set the labels, ran the study, graded it and helped write this paper. The grading was done by a different Claude model from the one being tested.</p>
+<h2 id="sec-7">7. Conclusion</h2>
+<p>On these fixes the model was a useful second reader. It caught most incomplete fixes, rarely raised a false alarm, and cost less than a dollar a review. It caught more with a running server and a required proof, though I can’t say which of the two did the work. False alarms were too few to compare the setups.</p>
+<p>The weak spot is judgment about scope. The model often saw the hole and decided it did not count, so the cheapest improvement may be to read what it set aside.</p>
+<footer><a href="/#security">More of my security work</a>.</footer>
+</main>
+</body>
+</html>
