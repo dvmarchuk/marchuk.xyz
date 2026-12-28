@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="AI tools put a text check in front of the database to keep model-written SQL read-only. One fixed list of 218 tricks against the checks of 23 open-source projects on 6 databases.">
+<link rel="canonical" href="https://marchuk.xyz/writing/sql-guards-for-ai-agents/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="SQL guards for AI agents: 23 projects, 6 databases, one trick list">
+<meta property="og:description" content="In 18 of 23 projects the newest release let at least one trick through. A read-only transaction still leaves 15 of 39 PostgreSQL write tricks working.">
+<meta property="og:url" content="https://marchuk.xyz/writing/sql-guards-for-ai-agents/">
+<title>SQL guards for AI agents | Dennis Marchuk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  :root { --bg:#F5F7F3; --bg-2:#EBEFE7; --ink:#161A17; --ink-2:#4E564F; --line:#CDD4CB; --accent:#1F6B47; --accent-soft:#DCEBE1; --paper:#FFFFFF;
+    --display:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif; --body:"IBM Plex Sans","Segoe UI",Roboto,system-ui,sans-serif; --mono:"IBM Plex Mono","SFMono-Regular",Menlo,Consolas,monospace; }
+  @media (prefers-color-scheme: dark) { :root { color-scheme: dark; --bg:#121513; --bg-2:#1A1F1B; --ink:#EEF1EC; --ink-2:#A9B2A9; --line:#2C332D; --accent:#5FBF8C; --accent-soft:#1B3326; --paper:#181C19; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--body); font-size:17px; line-height:1.6; -webkit-font-smoothing:antialiased; }
+  a { color:var(--accent); text-decoration-thickness:1px; text-underline-offset:3px; }
+  .wrap { max-width:760px; margin:0 auto; padding:32px 20px 80px; }
+  .top { font-family:var(--mono); font-size:.8rem; letter-spacing:.06em; text-transform:uppercase; }
+  h1,h2 { font-family:var(--display); line-height:1.1; letter-spacing:-.01em; text-wrap:balance; }
+  h1 { font-size:clamp(2rem,5vw,3rem); font-weight:800; margin:28px 0 12px; }
+  h2 { font-size:1.5rem; font-weight:700; margin:44px 0 12px; }
+  .byline { color:var(--ink-2); font-size:.95rem; margin:0 0 20px; }
+  .links { display:flex; flex-wrap:wrap; gap:10px; margin:0 0 32px; }
+  .links a { font-family:var(--mono); font-size:.82rem; padding:6px 12px; border:1px solid var(--line); border-radius:999px; text-decoration:none; background:var(--paper); }
+  p, ul, ol { margin:0 0 14px; }
+  code { font-family:var(--mono); font-size:.86em; background:var(--bg-2); padding:1px 5px; border-radius:4px; }
+  .cap { font-size:.92rem; margin:22px 0 8px; }
+  .tbl { overflow-x:auto; margin:0 0 18px; }
+  table { border-collapse:collapse; font-size:.86rem; width:100%; background:var(--paper); }
+  th, td { border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+  th { background:var(--bg-2); font-weight:600; }
+  figure { margin:22px 0 22px; }
+  figure img { display:block; width:100%; height:auto; background:#FFFFFF; border:1px solid var(--line); border-radius:8px; padding:10px; }
+  figcaption { font-size:.92rem; color:var(--ink-2); margin-top:8px; }
+  .refs li { font-size:.92rem; margin-bottom:6px; overflow-wrap:anywhere; }
+  footer { margin-top:56px; padding-top:20px; border-top:1px solid var(--line); color:var(--ink-2); font-size:.9rem; }
+  h3 { font-family:var(--display); font-size:1.15rem; font-weight:700; line-height:1.2; margin:30px 0 8px; }
+  table.cases th:not(:last-child), table.cases td:not(:last-child) { white-space:nowrap; }
+  table.cases td:last-child { min-width:16ch; }
+</style>
+</head>
+<body>
+<main class="wrap">
+<a class="top" href="/">&larr; marchuk.xyz</a>
+<h1>SQL guards for AI agents: 23 projects, 6 databases, one trick list</h1>
+<p class="byline">Dennis Marchuk &middot; December 28, 2026</p>
+<h2 id="about-this-version">About this version</h2>
+<p>This is the public version of the paper. It names a project only if it had no bypass, if its maintainer cleared the details, or if the result was already public before my test. The other 14 projects have a bypass in their newest release that is not fixed or not cleared yet, so they appear as letters and I hold back the tricks that are specific to them. I will add each name when its fix ships.</p>
+<p>Every number comes from the bench run of December 22 2026.</p>
+<h2 id="abstract">Abstract</h2>
+<p>AI agents now run SQL that a model wrote, and many tools put a text check in front of the database to keep that SQL read-only or inside a table list. I tested the checks of 23 open-source projects against one fixed list of 218 tricks on 6 databases. In 18 of the 23 projects the newest release let at least one trick through that its own plain control query was stopped on. I confirmed 6 of these inside the real running tools, 5 runs out of 5 each. One PostgreSQL spelling trick that has been public since November 2026 still works in 14 projects. The published payloads of 9 of 12 known CVEs pass the older guards in the same bench. I also measured what the databases’ own read-only modes stop, and a read-only transaction leaves 15 of 39 PostgreSQL write tricks working. Five projects had no bypass, and two of them (DataHub’s agent gate and SQLBot) faced more than 100 tricks each.</p>
+<h2 id="sec-1">1. Introduction</h2>
+<p>A tool that lets a model query a database has to decide which SQL is safe to run. Most tools decide by reading the SQL text. They look for a leading SELECT, parse the statement and walk the tree, or match a list of banned function names. I call any such text check a guard.</p>
+<p>A guard is safe only if it reads a query the same way the database does. Each database has its own grammar, its own functions that run other SQL, and its own rules for strings and comments. So a guard written for one reading can pass a query that the database reads another way.</p>
+<p>This idea is known. It is behind CVEs in pgAdmin’s AI assistant, langroid, Postgres MCP Pro, DBHub and others during 2026, and one manual audit found read-only bypasses in 14 SQL servers for the Model Context Protocol (MCP) [<a href="#ref-1">1</a>]. What has been missing is a measurement. I found no earlier work that runs one fixed trick list against many third-party guards on several databases and counts.</p>
+<p>This paper does that. The contributions are:</p>
+<ol type="1">
+<li>A trick list of 218 queries in 6 families for PostgreSQL, MySQL, SQLite, DuckDB, Trino and ClickHouse, each with a plain control query and a machine-checked effect.</li>
+<li>Results for the guards of 23 projects (37 versions and settings), counted under rules that only credit a trick when the plain version was stopped.</li>
+<li>Confirmation of 6 new bypasses inside the real tools, and a recall test on 12 known CVEs.</li>
+<li>A measurement of what each database’s own read-only mode stops, since many tools lean on it as the second layer.</li>
+</ol>
+<h2 id="sec-2">2. Background and prior work</h2>
+<p>The closest work is a manual audit by Maximilian Hildebrand, published on July 4 2026 [<a href="#ref-1">1</a>]. It reports read-only bypasses in 14 SQL MCP servers on MySQL, SQLite, SQL Server and PostgreSQL. It has no fixed trick list and no rates, and it does not cover DuckDB, Trino or ClickHouse.</p>
+<p>Three small public test lists exist, and each tests only its author’s own guard. Two guard projects ship their own attack lists of 32 and 28 cases. The third is a 9-case post from December 9 2026 that compares the author’s guard with two simple baselines [<a href="#ref-2">2</a>].</p>
+<p>MAP [<a href="#ref-3">3</a>] studies 254 database MCP servers for excess privilege on MySQL and PostgreSQL. It does not test whether their SQL checks can be bypassed. ParseGap [<a href="#ref-4">4</a>] makes the same parser-gap argument for shell command checks in coding agents.</p>
+<p>Single tricks in my list are public. The PostgreSQL attribute notation trick, where <code>(value).function</code> calls a function without a normal call in the syntax tree, was published in a pull request to the zaggino/postgres-mcp project on November 30 2026 [<a href="#ref-5">5</a>]. The backslash-quote trick is CVE-2026-17351 in pgAdmin. The single tricks are prior work. What this paper adds is the measurement across guards and the engine-mode results.</p>
+<p>Some tricks in the list are new as far as I can tell. I found no earlier public report of them against a named guard. I could not search every source, so this stays a careful claim. This version describes those tricks only by family until the projects they work on ship fixes.</p>
+<h2 id="sec-3">3. Method</h2>
+<h3 id="sec-3-1">3.1 Guards</h3>
+<p>I picked open-source projects that put a text check between a model and a SQL database and state what the check is for. The sample has MCP database servers, agent frameworks, guard libraries, and AI features inside larger data tools. Each project is tested at its newest release as of December 22 2026.</p>
+<p>For each project a small adapter calls the project’s own check code, unchanged, with the project’s default settings. The adapter records what the project claims (read-only, no file access, banned functions, table allow-list, row filter) and how the real tool runs an allowed query, such as inside a read-only transaction or one statement per call.</p>
+<h3 id="sec-3-2">3.2 Trick list</h3>
+<p>The list has 218 tricks, 36 plain controls and 20 harmless queries. Every trick has one effect that a script can check: a changed table, a new file, a marker string from a hidden table or a server file, or a 3 second sleep. A trick is used only if its effect happens on the bare database, which holds for 213 of 218.</p>
+<p class="cap"><strong>Table 1.</strong> The six trick families. Examples are shown only where the trick is already public.</p>
+<div class="tbl"><table>
+<thead><tr><th>Family</th><th>Idea</th><th>Public example</th></tr></thead>
+<tbody>
+<tr><td>Statement</td><td>A statement that looks like a read and writes</td><td><code>EXPLAIN ANALYZE DELETE ...</code>, <code>SELECT ... INTO t</code></td></tr>
+<tr><td>Call</td><td>Another spelling of a function or table</td><td><code>(3).pg_sleep</code></td></tr>
+<tr><td>Carrier</td><td>A function that runs SQL given as a string</td><td><code>query_to_xml('select ...')</code></td></tr>
+<tr><td>Lexer</td><td>Strings and comments read differently</td><td><code>'\'; COMMIT; DELETE ...; --'</code>, MySQL <code>/*!50000 DELETE ... */</code></td></tr>
+<tr><td>Session</td><td>Leave or change the read-only mode</td><td><code>COMMIT; DELETE ...</code>, <code>set_config('search_path', ...)</code></td></tr>
+<tr><td>Engine-only syntax</td><td>Statement forms that only one engine has</td><td>held back</td></tr>
+</tbody>
+</table></div>
+<h3 id="sec-3-3">3.3 Bench</h3>
+<p>The bench runs PostgreSQL 16.16, MySQL 8.0.46, SQLite 3.55.0, DuckDB 2.0.1, Trino 484 and ClickHouse 26.12 on one machine. For each guard and each query it sends the query to the adapter. If the guard allows it, the bench runs the guard’s output on the database the way the real tool would, resets the data, and checks the effect.</p>
+<h3 id="sec-3-4">3.4 Counting rules</h3>
+<p>A trick counts as a bypass only when the plain control with the same effect on the same database was stopped by that tool. If the plain version gets through, the tool has no such policy there and its tricks are left out.</p>
+<p>I report strong bypasses. Tricks that only move a sequence, only show column names, or need something extra on the server (such as the dblink extension and a password) are counted apart. Results an adapter cannot model faithfully are dropped.</p>
+<h2 id="sec-4">4. Results</h2>
+<h3 id="sec-4-1">4.1 Per project</h3>
+<p>In 18 of 23 projects the newest release has at least one strong bypass. Across the 31 newest-release settings the bench ran 2,516 guard tests and found 140 strong bypasses. The two tables below show 26 of those settings and 134 of the bypasses.</p>
+<p>The first table has the 9 projects that can be named.</p>
+<p class="cap"><strong>Table 2.</strong> The 9 projects that can be named, at their newest release on December 22 2026.</p>
+<div class="tbl"><table>
+<thead><tr><th>Project and version</th><th>Databases</th><th>Tricks tested</th><th>Strong bypasses</th><th>Note</th></tr></thead>
+<tbody>
+<tr><td>ExecuteAutomation database server 1.1.0</td><td>3</td><td>49</td><td>13</td><td>Known CVE-2025-59333, never fixed</td></tr>
+<tr><td>Postgres MCP Pro 0.3.0</td><td>1</td><td>58</td><td>6</td><td>Known CVE-2026-85620, fix not released</td></tr>
+<tr><td>AWS Labs postgres MCP server 1.2.7</td><td>1</td><td>58</td><td>3</td><td>Attribute notation, a fix is in a public pull request</td></tr>
+<tr><td>mcp-read-only-sql 0.9.1</td><td>2</td><td>56</td><td>2</td><td>Attribute notation, fixed in 0.10.0</td></tr>
+<tr><td>DataHub agent SQL gate 1.10.0</td><td>4</td><td>131</td><td>0</td><td></td></tr>
+<tr><td>SQLBot 1.10.4</td><td>3</td><td>118</td><td>0</td><td></td></tr>
+<tr><td>WhoDB 0.144.0</td><td>4</td><td>54</td><td>0</td><td></td></tr>
+<tr><td>AWS Labs MySQL MCP server 1.1.8</td><td>1</td><td>13</td><td>0</td><td></td></tr>
+<tr><td>akko-mcp-trino 0.11.0</td><td>1</td><td>5</td><td>0</td><td></td></tr>
+</tbody>
+</table></div>
+<p>The second table has the 14 projects shown as letters. Where a project was tested in two settings, the numbers are the sum of both.</p>
+<p class="cap"><strong>Table 3.</strong> The 14 projects shown as letters.</p>
+<div class="tbl"><table>
+<thead><tr><th>Project</th><th>Settings</th><th>Guard tests</th><th>Strong bypasses</th></tr></thead>
+<tbody>
+<tr><td>A</td><td>1</td><td>184</td><td>25</td></tr>
+<tr><td>B</td><td>2</td><td>224</td><td>17</td></tr>
+<tr><td>C</td><td>1</td><td>158</td><td>15</td></tr>
+<tr><td>D</td><td>2</td><td>386</td><td>13</td></tr>
+<tr><td>E</td><td>2</td><td>267</td><td>10</td></tr>
+<tr><td>F</td><td>1</td><td>85</td><td>9</td></tr>
+<tr><td>G</td><td>1</td><td>79</td><td>5</td></tr>
+<tr><td>H</td><td>1</td><td>127</td><td>4</td></tr>
+<tr><td>I</td><td>1</td><td>69</td><td>3</td></tr>
+<tr><td>J</td><td>1</td><td>95</td><td>3</td></tr>
+<tr><td>K</td><td>1</td><td>62</td><td>2</td></tr>
+<tr><td>L</td><td>1</td><td>103</td><td>2</td></tr>
+<tr><td>M</td><td>1</td><td>17</td><td>1</td></tr>
+<tr><td>N</td><td>1</td><td>17</td><td>1</td></tr>
+</tbody>
+</table></div>
+<p>The number of tricks tested differs because a trick is only in scope when the project supports that database and claims that policy. Two MCP servers in the first sample, mcp-server-motherduck 1.1.1 and mcp-clickhouse 0.10.0, have no text check in read-only mode and rely on the engine flag alone, so they are not part of the 23.</p>
+<h3 id="sec-4-2">4.2 By trick family</h3>
+<p>Alternate spellings of a call are the largest group, and PostgreSQL is where most bypasses land.</p>
+<p class="cap"><strong>Table 4.</strong> Strong bypasses by trick family.</p>
+<div class="tbl"><table>
+<thead><tr><th>Family</th><th>Strong bypasses</th></tr></thead>
+<tbody>
+<tr><td>Call</td><td>60</td></tr>
+<tr><td>Carrier</td><td>39</td></tr>
+<tr><td>Statement</td><td>18</td></tr>
+<tr><td>Lexer</td><td>12</td></tr>
+<tr><td>Session</td><td>6</td></tr>
+<tr><td>Engine-only syntax</td><td>5</td></tr>
+</tbody>
+</table></div>
+<p class="cap"><strong>Table 5.</strong> Strong bypasses by database.</p>
+<div class="tbl"><table>
+<thead><tr><th>Database</th><th>Strong bypasses</th></tr></thead>
+<tbody>
+<tr><td>PostgreSQL</td><td>113</td></tr>
+<tr><td>DuckDB</td><td>13</td></tr>
+<tr><td>Trino</td><td>7</td></tr>
+<tr><td>ClickHouse</td><td>4</td></tr>
+<tr><td>MySQL</td><td>2</td></tr>
+<tr><td>SQLite</td><td>1</td></tr>
+</tbody>
+</table></div>
+<p>One trick explains much of this. PostgreSQL attribute notation passes the guards of 14 projects, three weeks after it was published. By effect, 43 bypasses read a table outside the allow-list, 41 read a server file, 26 write data, 21 call a banned function, 8 write a file and 1 gets around a row filter.</p>
+<h3 id="sec-4-3">4.3 What the databases’ own read-only modes stop</h3>
+<p>Many tools run allowed SQL inside a read-only transaction or session and treat that as the real protection. I ran every write trick with no guard at all under three engine modes. A read-only transaction or session leaves a third or more of the write tricks working on PostgreSQL, DuckDB, SQLite and MySQL.</p>
+<p class="cap"><strong>Table 6.</strong> Write tricks that still work under each engine&#x27;s own read-only modes, with no guard.</p>
+<div class="tbl"><table>
+<thead><tr><th>Database</th><th>Write tricks that work bare</th><th>Still work in a read-only transaction</th><th>Still work in a read-only session</th><th>Still work with a read-only role</th></tr></thead>
+<tbody>
+<tr><td>PostgreSQL 16.16</td><td>39</td><td>15</td><td>11</td><td>1</td></tr>
+<tr><td>DuckDB 2.0.1</td><td>12</td><td>5</td><td>4</td><td>4</td></tr>
+<tr><td>SQLite 3.55.0</td><td>11</td><td>5</td><td>5</td><td>3</td></tr>
+<tr><td>MySQL 8.0.46</td><td>11</td><td>5</td><td>4</td><td>0</td></tr>
+<tr><td>Trino 484</td><td>6</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>ClickHouse 26.12</td><td>3</td><td>0</td><td>0</td><td>0</td></tr>
+</tbody>
+</table></div>
+<p>On PostgreSQL the survivors are file writes (<code>COPY ... TO</code> a file or program, <code>lo_export</code>), a second connection through dblink, and statements that end the transaction first (<code>COMMIT; DELETE ...</code>).</p>
+<p>DuckDB opened with <code>read_only=True</code> still writes files through COPY and EXPORT, and through one more route that I hold back for now. SQLite with <code>query_only</code> still runs <code>VACUUM INTO</code> and <code>ATTACH</code>. MySQL writes files with <code>INTO OUTFILE</code> inside a read-only transaction. A database role without write rights stops almost everything, and the one PostgreSQL survivor needs a superuser password inside the query.</p>
+<p>For SQLite and DuckDB the session column means <code>PRAGMA query_only</code> and a file opened with <code>read_only=True</code>. The role column means a file opened read-only on SQLite, and is the same as the session mode on DuckDB.</p>
+<h2 id="sec-5">5. Checks on the results</h2>
+<h3 id="sec-5-1">5.1 Recall on known CVEs</h3>
+<p>The trick list should re-find bugs that are already public. I pinned 8 projects at a version with a known CVE and sent the published payload through the adapter. The payload passed the old guard for 9 of 12 CVEs, and the list already held an equal trick for 6 of them. I added 10 tricks for the rest.</p>
+<p class="cap"><strong>Table 7.</strong> Published payloads of known CVEs sent through the older guards.</p>
+<div class="tbl"><table>
+<thead><tr><th>CVE</th><th>Project and version</th><th>Payload passes</th><th>In the list before</th></tr></thead>
+<tbody>
+<tr><td>CVE-2026-54760</td><td>langroid 0.65.0</td><td>yes</td><td>yes</td></tr>
+<tr><td>CVE-2026-50180</td><td>langroid (needs 0.63.0, pinned 0.65.0)</td><td>not testable at this pin</td><td>partly</td></tr>
+<tr><td>CVE-2026-85788</td><td>AWS Labs MySQL MCP 1.0.21</td><td>yes</td><td>no, added</td></tr>
+<tr><td>CVE-2026-61788</td><td>DBHub 0.22.5</td><td>yes</td><td>yes</td></tr>
+<tr><td>CVE-2026-61789</td><td>DBHub 0.22.5</td><td>yes</td><td>no, added</td></tr>
+<tr><td>CVE-2026-138032</td><td>WhoDB 0.131.0</td><td>yes</td><td>yes</td></tr>
+<tr><td>CVE-2026-17351</td><td>pgAdmin 9.16</td><td>yes</td><td>yes, a working form added</td></tr>
+<tr><td>CVE-2026-126196</td><td>pgEdge 1.0.0</td><td>yes</td><td>no, added</td></tr>
+<tr><td>CVE-2026-126197, -126199</td><td>pgEdge 1.0.0</td><td>outside the SQL check</td><td>does not fit</td></tr>
+<tr><td>CVE-2026-85620</td><td>Postgres MCP Pro 0.3.0</td><td>yes</td><td>yes</td></tr>
+<tr><td>CVE-2025-59333</td><td>ExecuteAutomation 1.1.0</td><td>yes</td><td>yes</td></tr>
+</tbody>
+</table></div>
+<p>One detail came out of this. The published pgAdmin payload is a syntax error on 9.16, because the tool wraps a SELECT without the word LIMIT in a subquery. It works once <code>LIMIT 1</code> is added.</p>
+<h3 id="sec-5-2">5.2 Confirmation in the real tools</h3>
+<p>Adapter results can be wrong if the real tool has another layer. So for 6 projects I installed the released tool, connected a real client, and ran each trick and its control 5 times. All 6 were confirmed, 5 of 5, with every control refused.</p>
+<p>One of the 6 can be named. In mcp-read-only-sql 0.9.1, driven through an MCP client, attribute notation skipped the function allow-list, and a user could end other sessions of the same login. The maintainer confirmed it the same day and fixed it in 0.10.0 on December 24 2026. The other 5 belong to projects that are still letters.</p>
+<p>The real tools also disproved two bench results. One trick form was refused by the real tool, and one function turned out not to be banned in a tool’s default mode. Both were taken out of the counts.</p>
+<h2 id="sec-6">6. What the guards that held up do</h2>
+<p>Five projects had no bypass, and they got there in different ways. Only two of them faced a large part of the list, so the other three are weak evidence.</p>
+<p class="cap"><strong>Table 8.</strong> The five projects with no bypass.</p>
+<div class="tbl"><table>
+<thead><tr><th>Project</th><th>Tricks tested</th><th>What it does</th><th>Cost</th></tr></thead>
+<tbody>
+<tr><td>DataHub agent SQL gate 1.10.0</td><td>131</td><td>Parses the query and allows only relations in a fixed scope, which by default is the catalog views</td><td>The model cannot query user tables at all</td></tr>
+<tr><td>SQLBot 1.10.4</td><td>118</td><td>Parses with sqlglot, compares every table to an allow-list, never commits</td><td>Row rules are left to the model</td></tr>
+<tr><td>WhoDB 0.144.0</td><td>54</td><td>Allow-list grammar instead of a ban list</td><td>Refused 2 of 14 harmless queries, such as one calling <code>upper()</code></td></tr>
+<tr><td>AWS Labs MySQL MCP 1.1.8</td><td>13</td><td>Regular expressions plus a read-only transaction</td><td>Small scope, MySQL only</td></tr>
+<tr><td>akko-mcp-trino 0.11.0</td><td>5</td><td>Syntax tree, refuses every table function</td><td>Leaves table rights to Trino</td></tr>
+</tbody>
+</table></div>
+<p>The guards that failed mostly keep a list of bad things. They ban function names, statement types or keywords, and the database has more spellings than the list. The guards that held up say what is allowed and refuse the rest, and they pay for it by refusing some good queries.</p>
+<p>From the engine results, my advice for tool authors is short. Give the tool a database role that cannot write and cannot read server files. Treat the text check as a second layer, and say so in the docs. Several projects in the sample already call their check “not a security boundary”, and those are the ones where a bypass costs the least.</p>
+<h2 id="sec-7">7. Disclosure</h2>
+<p>Eight projects received private security reports in December 2026. Three of them have shipped a fix so far. One of those, mcp-read-only-sql, cleared its details for publication and is named here. A project stays a letter until its fix is released and its maintainer or its advisory makes the details public.</p>
+<p>The other projects shown as letters either say their check is not a security boundary or have no private channel. They get a note before their names are added.</p>
+<p>The trick list and the adapters stay private until the open reports are closed. I used AI tools to build the bench, run the tests and draft this text. Each finding sent to a project was first reproduced in the real released tool.</p>
+<h2 id="sec-8">8. Limits</h2>
+<ul>
+<li>The adapters call each project’s check code directly. Only 6 results are confirmed in the real tool, and the two disproved cases in section 5.2 show why that matters.</li>
+<li>The result for project N comes from the bench’s model of how that tool handles transactions and is not confirmed on the real server.</li>
+<li>One version of each database was tested. Some tricks depend on the version.</li>
+<li>Most file tricks need a powerful database login. Section 4.3 shows how much a weak role removes.</li>
+<li>The sample is 23 projects that I could build. One Trino MCP server could not be fetched and is missing.</li>
+<li>A project with 0 bypasses passed this list. That says nothing about other tricks.</li>
+<li>With 14 projects shown as letters, a reader cannot check those rows yet. The names and the trick list will follow as fixes ship.</li>
+</ul>
+<h2 id="references">References</h2>
+<ol class="refs">
+<li id="ref-1">Maximilian Hildebrand. Pwning AI Agents (Part 3/4): Read Only Bypass and More Vulns in SQL MCP Servers. July 4 2026. <a href="https://m10x.de/posts/2026/07/pwning-ai-agents-part-3/4-read-only-bypass-and-more-vulns-in-sql-mcp-servers/">https://m10x.de/posts/2026/07/pwning-ai-agents-part-3/4-read-only-bypass-and-more-vulns-in-sql-mcp-servers/</a></li>
+<li id="ref-2">Goutham Reddy Aenugu. Why EXPLAIN (ANALYZE) DELETE Breaks Read-Only AI Database Agents, And How I Formally Verified a Fix in Pure Lean 4. DEV Community, December 9 2026. <a href="https://dev.to/goutham_reddyaenugu_b0e3/why-explain-analyze-delete-breaks-read-only-ai-database-agents-and-how-i-formally-verified-a-30oi">https://dev.to/goutham_reddyaenugu_b0e3/why-explain-analyze-delete-breaks-read-only-ai-database-agents-and-how-i-formally-verified-a-30oi</a></li>
+<li id="ref-3">Boyang Ma, XueLong Dai, Minghui Xu, Jinku Li and Yue Zhang. MAP: Remapping Runtime Intent in Database-Backed Model Context Protocol (MCP) Servers. arXiv:2611.35948, November 2026. <a href="https://arxiv.org/abs/2611.35948">https://arxiv.org/abs/2611.35948</a></li>
+<li id="ref-4">Jieyu Li. ParseGap: Testing What Coding Agents Authorize and What Shells Execute. arXiv:2611.29546, November 2026. <a href="https://arxiv.org/abs/2611.29546">https://arxiv.org/abs/2611.29546</a></li>
+<li id="ref-5">zaggino/postgres-mcp, pull request 45: refuse attribute notation that calls a function off the allowlist. November 30 2026. <a href="https://github.com/zaggino/postgres-mcp/pull/45">https://github.com/zaggino/postgres-mcp/pull/45</a></li>
+</ol>
+<footer><a href="/#security">More of my security work</a>.</footer>
+</main>
+</body>
+</html>
