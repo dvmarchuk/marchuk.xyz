@@ -50,6 +50,7 @@
 <a class="top" href="/">&larr; marchuk.xyz</a>
 <h1>Can AI tell when a security fix is incomplete?</h1>
 <p class="byline">Dennis Marchuk &middot; December 28, 2026</p>
+<p class="links"><a href="when-a-fix-is-incomplete.pdf">PDF</a></p>
 <h2 id="abstract">Abstract</h2>
 <p>When a project fixes a security bug, somebody has to decide if the fix is complete. I tested how well an AI model makes that call, on fixes that turned out to be incomplete and also on fixes that have held so far. The second group is what earlier studies left out, and without it nobody can say how often the model raises a false alarm.</p>
 <p>I gave Claude Opus 5.5 62 permission and sign-in fixes from open-source server software, 45 incomplete and 17 that held so far, in 248 reviews. When it could only read the code and the change, it caught 80% of the incomplete fixes and raised 1 to 3 false alarms in 34 reviews of held fixes. When it also had a running server and had to prove a hole before reporting it, it caught 92% and raised none in 34. All 83 proofs on incomplete fixes worked again on a fresh server.</p>
