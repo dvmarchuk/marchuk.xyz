@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Team reports</title><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#111;--soft:#5b5a56;--bad:#c42b2c}
+@media(prefers-color-scheme:dark){:root{--bg:#0f0f0e;--ink:#f3f2ee;--soft:#aeaca4;--bad:#eb6263}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,"Helvetica Neue",Arial,sans-serif}
+main{max-width:30rem;margin:auto;padding:18vh 20px 40px}h1{font-size:34px;line-height:1.1;margin:0 0 10px;font-weight:800}
+p{margin:6px 0;color:var(--soft)}label{display:block;font-weight:700;margin:24px 0 6px}
+input,button{font:inherit;min-height:48px;width:100%;padding:8px 14px;border:2px solid var(--ink);border-radius:0;background:transparent;color:var(--ink)}
+button{margin-top:12px;font-weight:700;background:var(--ink);color:var(--bg);cursor:pointer}
+:focus-visible{outline:3px solid #257de0;outline-offset:2px}#msg{min-height:1.6em}#msg.bad{color:var(--bad)}
+</style></head><body><main><h1>Team reports</h1><p id="msg" role="status">Opening...</p>
+<form id="f" hidden><label for="p">Team password</label><input id="p" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false"><button>Open</button></form>
+<noscript><p>This page needs JavaScript turned on.</p></noscript></main>
+<script>
+(()=>{const SALT="soUjHBYHXgfJspMmL8bbpg==",KEY="team-reports",$=i=>document.getElementById(i);
+const clean=s=>s.trim().toLowerCase().replace(/[\s_-]+/g,"-");
+const store={get(){try{return localStorage.getItem(KEY)}catch{return null}},set(v){try{localStorage.setItem(KEY,v)}catch{}},del(){try{localStorage.removeItem(KEY)}catch{}}};
+const ask=(m,bad)=>{$("msg").textContent=m;$("msg").className=bad?"bad":"";$("f").hidden=false};
+let data;
+async function open(pass){
+ $("f").hidden=true;$("msg").className="";$("msg").textContent="Opening...";
+ try{if(!data){const r=await fetch("page.bin");if(!r.ok)throw 0;data=new Uint8Array(await r.arrayBuffer())}}
+ catch{return ask("The page didn't load. Check your connection and try again.",true)}
+ let html;
+ try{const raw=await crypto.subtle.importKey("raw",new TextEncoder().encode(pass),"PBKDF2",false,["deriveKey"]);
+  const key=await crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",iterations:600000,salt:Uint8Array.from(atob(SALT),c=>c.charCodeAt(0))},raw,{name:"AES-GCM",length:256},false,["decrypt"]);
+  html=new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:data.subarray(0,12)},key,data.subarray(12)));
+ }catch{store.del();return ask("That password didn't work. Check it and try again.",true)}
+ store.set(pass);
+ const at=location.hash.slice(1);
+ document.open();document.write(html.replaceAll("{{PASS}}",pass));document.close();
+ if(/^(song|spot)-\d+$|^timing$/.test(at))document.getElementById(at)?.scrollIntoView();
+}
+$("f").addEventListener("submit",e=>{e.preventDefault();const v=clean($("p").value);if(v)open(v)});
+const h=clean(decodeURIComponent(location.hash.slice(1))),linked=/^[a-z]+(-[a-z]+){5}$/.test(h);
+if(linked&&"1"==="1")history.replaceState(null,"",location.pathname);
+const p=linked?h:store.get();
+p?open(p):ask("Type the password your team was given, or open the link you were sent.");
+})();
+</script></body></html>
